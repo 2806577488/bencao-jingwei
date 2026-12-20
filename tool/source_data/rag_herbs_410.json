@@ -1,0 +1,4903 @@
+{
+ "meta": {
+  "name": "教材《中药学》知识库：药性 / 功效 / 应用标题（精简提取）",
+  "source_title": "chenhaodev/tcm-qwen3-8b-lora · rag/meta.json",
+  "source_url": "https://huggingface.co/chenhaodev/tcm-qwen3-8b-lora/blob/main/rag/meta.json",
+  "model_card_license": "Apache-2.0 (model repository card; underlying textbook rights belong to their respective owners)",
+  "retrieved": "2026-12-20",
+  "extraction": "仅提取：药名、章节、药性原文、功效原文、应用条目标题；未收录用法用量、使用注意、现代研究、方剂原文。",
+  "caveats": [
+   "数据集为第三方从教材整理的结构化知识，并非官方药典数据库；项目未逐条对照纸质原书。",
+   "药名后粘连的出处名（如“桃仁神农本草经”）已清理；火麻仁等 14 味缺“功效”记录，由项目人工补入常用功效并在 OVERRIDES 标记。",
+   "未纳入濒危动物药、已淘汰或高毒矿物药与马兜铃（见 docs/audit-report.md）。"
+  ]
+ },
+ "excluded": [
+  "熊胆粉",
+  "穿山甲",
+  "马兜铃",
+  "羚羊角",
+  "麝香",
+  "紫河车",
+  "海狗肾",
+  "红粉",
+  "轻粉",
+  "砒石",
+  "铅丹"
+ ],
+ "herbs": [
+  {
+   "name": "麻黄",
+   "raw_name": "麻黄",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛、微苦，温。归肺、膀胱经。",
+   "effects": "发汗解表，宣肺平喘，利水消肿。",
+   "applications": [
+    "风寒感冒",
+    "胸闷喘咳"
+   ]
+  },
+  {
+   "name": "桂枝",
+   "raw_name": "桂枝",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛、甘，温。归心、肺、膀胱经。",
+   "effects": "发汗解肌，温通经脉，助阳化气，平冲降逆。",
+   "applications": [
+    "风寒感冒",
+    "脘腹冷痛、经闭痛经、关节痹痛",
+    "痰饮",
+    "心悸"
+   ]
+  },
+  {
+   "name": "紫苏叶",
+   "raw_name": "紫苏叶",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，温。归肺、脾经。",
+   "effects": "解表散寒，行气和胃。",
+   "applications": [
+    "风寒感冒",
+    "脾胃气滞"
+   ]
+  },
+  {
+   "name": "生姜",
+   "raw_name": "生姜",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，微温。归肺、脾、胃经。",
+   "effects": "解表散寒，温中止呕，化痰止咳，解鱼蟹毒。",
+   "applications": [
+    "风寒感冒",
+    "脾胃寒证",
+    "胃寒呕吐",
+    "寒痰咳嗽",
+    "鱼蟹中毒"
+   ]
+  },
+  {
+   "name": "香薷",
+   "raw_name": "香薷",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，微温。归肺、脾、胃经。",
+   "effects": "发汗解表，化湿和中，利水消肿。",
+   "applications": [
+    "外感风寒",
+    "水肿"
+   ]
+  },
+  {
+   "name": "荆芥",
+   "raw_name": "荆芥",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，微温。归肺、肝经。",
+   "effects": "解表散风，透疹，消疮。",
+   "applications": [
+    "感冒"
+   ]
+  },
+  {
+   "name": "防风",
+   "raw_name": "防风",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛、甘，微温。归膀胱、肝、脾经。",
+   "effects": "祛风解表，胜湿止痛，止痉。",
+   "applications": [
+    "感冒",
+    "风湿痹痛",
+    "风疹瘙痒",
+    "破伤风"
+   ]
+  },
+  {
+   "name": "羌活",
+   "raw_name": "羌活",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛、苦，温。归膀胱、肾经。",
+   "effects": "解表散寒，祛风除湿，止痛。",
+   "applications": [
+    "风寒感冒",
+    "风寒湿痹"
+   ]
+  },
+  {
+   "name": "白芷",
+   "raw_name": "白芷",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，温。归肺、胃、大肠经。",
+   "effects": "解表散寒，祛风止痛，宣通鼻窍，燥湿止带，消肿排脓。",
+   "applications": [
+    "风寒感冒",
+    "头痛",
+    "鼻鼽",
+    "带下",
+    "疮疡肿痛"
+   ]
+  },
+  {
+   "name": "细辛",
+   "raw_name": "细辛",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，温。归心、肺、肾经。",
+   "effects": "解表散寒，祛风止痛，通窍，温肺化饮。",
+   "applications": [
+    "风寒感冒"
+   ]
+  },
+  {
+   "name": "苍耳子",
+   "raw_name": "苍耳子",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛、苦，温；有毒。归肺经。",
+   "effects": "散风寒，通鼻窍，祛风湿，止痛。",
+   "applications": [
+    "风寒感冒",
+    "鼻渊",
+    "风疹瘙痒",
+    "湿痹拘挛"
+   ]
+  },
+  {
+   "name": "辛夷",
+   "raw_name": "辛夷",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，温。归肺、胃经。",
+   "effects": "散风寒，通鼻窍。",
+   "applications": [
+    "风寒感冒",
+    "鼻渊"
+   ]
+  },
+  {
+   "name": "胡荽",
+   "raw_name": "胡荽",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "辛，温。归肺、胃经。",
+   "effects": "发汗解表，散寒通阳。",
+   "applications": [
+    "风寒感冒",
+    "阴盛格阳"
+   ]
+  },
+  {
+   "name": "西河柳",
+   "raw_name": "西河柳",
+   "chapter": "解表药",
+   "section": "发散风寒药",
+   "nature": "甘、辛，平。归肺、胃、心经。",
+   "effects": "发表透疹，祛风除湿。",
+   "applications": [
+    "麻疹不透"
+   ]
+  },
+  {
+   "name": "薄荷",
+   "raw_name": "薄荷",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛，凉。归肺、肝经。",
+   "effects": "疏散风热，清利头目，利咽，透疹，疏肝行气。",
+   "applications": [
+    "风热感冒",
+    "风热上攻",
+    "麻疹不透"
+   ]
+  },
+  {
+   "name": "牛蒡子",
+   "raw_name": "牛蒡子",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛、苦，寒。归肺、胃经。",
+   "effects": "疏散风热，宣肺祛痰，利咽透疹，解毒消肿。",
+   "applications": [
+    "风热感冒",
+    "麻疹不透",
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "蝉蜕",
+   "raw_name": "蝉蜕",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "甘，寒。归肺、肝经。",
+   "effects": "疏散风热，利咽开音，透疹，明目退翳，息风止痉。",
+   "applications": [
+    "风热感冒",
+    "麻疹不透",
+    "目赤翳障",
+    "惊风抽搐"
+   ]
+  },
+  {
+   "name": "桑叶",
+   "raw_name": "桑叶",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "甘、苦，寒。归肺、肝经。",
+   "effects": "疏散风热，清肺润燥，平抑肝阳，清肝明目。",
+   "applications": [
+    "风热感冒",
+    "肺热咳嗽"
+   ]
+  },
+  {
+   "name": "菊花",
+   "raw_name": "菊花",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛、甘、苦，微寒。归肺、肝经。",
+   "effects": "疏散风热，平抑肝阳，清肝明目，清热解毒。",
+   "applications": [
+    "风热感冒",
+    "肝阳上亢",
+    "目赤肿痛",
+    "疮痈肿毒"
+   ]
+  },
+  {
+   "name": "蔓荆子",
+   "raw_name": "蔓荆子",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛、苦，微寒。归膀胱、肝、胃经。",
+   "effects": "疏散风热，清利头目。",
+   "applications": [
+    "风热感冒头痛",
+    "目赤多泪"
+   ]
+  },
+  {
+   "name": "柴胡",
+   "raw_name": "柴胡",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛、苦，微寒。归肝、胆、肺经。",
+   "effects": "疏散退热，疏肝解郁，升举阳气。",
+   "applications": [
+    "感冒发热"
+   ]
+  },
+  {
+   "name": "升麻",
+   "raw_name": "升麻",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛、微甘，微寒。归肺、脾、胃、大肠经。",
+   "effects": "发表透疹，清热解毒，升举阳气。",
+   "applications": [
+    "风热感冒",
+    "麻疹不透",
+    "齿痛"
+   ]
+  },
+  {
+   "name": "葛根",
+   "raw_name": "葛根",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "甘、辛，凉。归脾、胃、肺经。",
+   "effects": "解肌退热，生津止渴，透疹，升阳止泻，通经活络，解酒毒。",
+   "applications": [
+    "外感发热头痛",
+    "热病口渴",
+    "麻疹不透",
+    "热泻热痢",
+    "中风偏瘫"
+   ]
+  },
+  {
+   "name": "淡豆豉",
+   "raw_name": "淡豆豉",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "苦、辛，凉。归肺、胃经。",
+   "effects": "解表，除烦，宣发郁热。",
+   "applications": [
+    "感冒",
+    "热病烦躁胸闷"
+   ]
+  },
+  {
+   "name": "浮萍",
+   "raw_name": "浮萍",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛，寒。归肺、膀胱经。",
+   "effects": "宣散风热，透疹止痒，利尿消肿。",
+   "applications": [
+    "风热感冒",
+    "麻疹不透",
+    "风疹瘙痒",
+    "水肿尿少"
+   ]
+  },
+  {
+   "name": "木贼",
+   "raw_name": "木贼",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "甘、苦，平。归肺、肝经。",
+   "effects": "疏散风热，明目退翳。",
+   "applications": [
+    "风热目赤",
+    "出血证"
+   ]
+  },
+  {
+   "name": "谷精草",
+   "raw_name": "谷精草",
+   "chapter": "解表药",
+   "section": "发散风热药",
+   "nature": "辛、甘，平。归肝、肺经。",
+   "effects": "疏散风热，明目退翳。",
+   "applications": [
+    "风热目赤",
+    "风热头痛"
+   ]
+  },
+  {
+   "name": "石膏",
+   "raw_name": "石膏",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘、辛，大寒。归肺、胃经。",
+   "effects": "生用：清热泻火，除烦止渴；煅用：收湿，生肌，敛疮，止血。",
+   "applications": [
+    "外感热病",
+    "肺热喘咳"
+   ]
+  },
+  {
+   "name": "知母",
+   "raw_name": "知母",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "苦、甘，寒。归肺、胃、肾经。",
+   "effects": "清热泻火，滋阴润燥。",
+   "applications": [
+    "外感热病",
+    "肺热咳嗽",
+    "骨蒸潮热",
+    "内热消渴",
+    "阴虚肠燥便秘"
+   ]
+  },
+  {
+   "name": "芦根",
+   "raw_name": "芦根",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘，寒。归肺、胃经。",
+   "effects": "清热泻火，生津止渴，除烦，止呕，利尿。",
+   "applications": [
+    "热病烦渴",
+    "肺热咳嗽",
+    "胃热呕哕"
+   ]
+  },
+  {
+   "name": "天花粉",
+   "raw_name": "天花粉",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘、微苦，微寒。归肺、胃经。",
+   "effects": "清热泻火，生津止渴，消肿排脓。",
+   "applications": [
+    "热病烦渴",
+    "肺热燥咳"
+   ]
+  },
+  {
+   "name": "竹叶",
+   "raw_name": "竹叶",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘、辛、淡，寒。归心、胃、小肠经。",
+   "effects": "清热泻火，除烦，生津，利尿。",
+   "applications": [
+    "热病烦渴"
+   ]
+  },
+  {
+   "name": "淡竹叶",
+   "raw_name": "淡竹叶",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘、淡，寒。归心、胃、小肠经。",
+   "effects": "清热泻火，除烦止渴，利尿通淋。",
+   "applications": [
+    "热病烦渴"
+   ]
+  },
+  {
+   "name": "鸭跖草",
+   "raw_name": "鸭跖草",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘、淡，寒。归肺、胃、小肠经。",
+   "effects": "清热泻火，解毒，利水消肿。",
+   "applications": [
+    "热病烦渴",
+    "咽喉肿痛",
+    "水肿尿少"
+   ]
+  },
+  {
+   "name": "栀子",
+   "raw_name": "栀子",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "苦，寒。归心、肺、三焦经。",
+   "effects": "泻火除烦，清热利湿，凉血解毒；外用消肿止痛。",
+   "applications": [
+    "热病烦闷",
+    "湿热黄疸",
+    "淋证涩痛",
+    "血热吐衄"
+   ]
+  },
+  {
+   "name": "决明子",
+   "raw_name": "决明子",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "辛、苦，寒。归肝、胆经。",
+   "effects": "清肝泻火，明目，散结消肿。",
+   "applications": [
+    "目赤肿痛",
+    "瘿瘤",
+    "乳痈"
+   ]
+  },
+  {
+   "name": "密蒙花",
+   "raw_name": "密蒙花",
+   "chapter": "清热药",
+   "section": "清热泻火药",
+   "nature": "甘，微寒。归肝经。",
+   "effects": "清热泻火，养肝明目，退翳。",
+   "applications": [
+    "目赤肿痛",
+    "肝虚目暗"
+   ]
+  },
+  {
+   "name": "黄芩",
+   "raw_name": "黄芩",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦，寒。归肺、胆、脾、大肠、小肠经。",
+   "effects": "清热燥湿，泻火解毒，止血，安胎。",
+   "applications": [
+    "湿温暑湿、胸闷呕恶"
+   ]
+  },
+  {
+   "name": "黄连",
+   "raw_name": "黄连",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦，寒。归心、脾、胃、肝、胆、大肠经。",
+   "effects": "清热燥湿，泻火解毒。",
+   "applications": [
+    "湿热痞满",
+    "高热神昏"
+   ]
+  },
+  {
+   "name": "黄柏",
+   "raw_name": "黄柏",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦，寒。归肾、膀胱经。",
+   "effects": "清热燥湿，泻火解毒，除骨蒸。",
+   "applications": [
+    "湿热泻痢"
+   ]
+  },
+  {
+   "name": "龙胆",
+   "raw_name": "龙胆",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦，寒。归肝、胆经。",
+   "effects": "清热燥湿，泻肝胆火。",
+   "applications": [
+    "湿热黄疸",
+    "肝火头痛"
+   ]
+  },
+  {
+   "name": "秦皮",
+   "raw_name": "秦皮",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦、涩，寒。归肝、胆、大肠经。",
+   "effects": "清热燥湿，收涩止痢，止带，明目。",
+   "applications": [
+    "湿热泻痢",
+    "肝热目赤肿痛"
+   ]
+  },
+  {
+   "name": "苦参",
+   "raw_name": "苦参",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦，寒。归心、肝、胃、大肠、膀胱经。",
+   "effects": "清热燥湿，杀虫止痒，利尿。",
+   "applications": [
+    "湿热泻痢",
+    "湿疹湿疮"
+   ]
+  },
+  {
+   "name": "白鲜皮",
+   "raw_name": "白鲜皮",
+   "chapter": "清热药",
+   "section": "清热燥湿药",
+   "nature": "苦，寒。归脾、胃、膀胱经。",
+   "effects": "清热燥湿，祛风解毒。",
+   "applications": [
+    "湿热疮毒"
+   ]
+  },
+  {
+   "name": "金银花",
+   "raw_name": "金银花",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "甘，寒。归肺、心、胃经。",
+   "effects": "清热解毒，疏散风热。",
+   "applications": [
+    "痈肿疔疮"
+   ]
+  },
+  {
+   "name": "连翘",
+   "raw_name": "连翘",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，微寒。归肺、心、小肠经。",
+   "effects": "清热解毒，消肿散结，疏散风热。",
+   "applications": [
+    "痈疽",
+    "风热感冒"
+   ]
+  },
+  {
+   "name": "穿心莲",
+   "raw_name": "穿心莲",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒。归心、肺、大肠、膀胱经。",
+   "effects": "清热解毒，凉血，消肿，燥湿。",
+   "applications": [
+    "风热感冒",
+    "咽喉肿痛",
+    "顿咳劳嗽",
+    "痈肿疮疡",
+    "湿热泻痢"
+   ]
+  },
+  {
+   "name": "大青叶",
+   "raw_name": "大青叶",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦、寒。归心、胃经。",
+   "effects": "清热解毒，凉血消斑。",
+   "applications": [
+    "温病高热",
+    "痄腮"
+   ]
+  },
+  {
+   "name": "板蓝根",
+   "raw_name": "板蓝根",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒。归心、胃经。",
+   "effects": "清热解毒，凉血，利咽。",
+   "applications": [
+    "温疫时毒",
+    "温毒发斑"
+   ]
+  },
+  {
+   "name": "青黛",
+   "raw_name": "青黛",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "咸，寒。归肝经。",
+   "effects": "清热解毒，凉血消斑，泻火定惊。",
+   "applications": [
+    "温毒发斑",
+    "喉痹口疮"
+   ]
+  },
+  {
+   "name": "贯众",
+   "raw_name": "贯众",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，微寒；有小毒。归肝、胃经。",
+   "effects": "清热解毒，驱虫，止血。",
+   "applications": [
+    "时疫感冒",
+    "痄腮",
+    "虫积腹痛",
+    "崩漏下血"
+   ]
+  },
+  {
+   "name": "蒲公英",
+   "raw_name": "蒲公英",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦、甘，寒。归肝、胃经。",
+   "effects": "清热解毒，消肿散结，利湿通淋。",
+   "applications": [
+    "痈肿疔疮",
+    "湿热黄疸"
+   ]
+  },
+  {
+   "name": "紫花地丁",
+   "raw_name": "紫花地丁",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦、辛，寒。归心、肝经。",
+   "effects": "清热解毒，凉血消肿。",
+   "applications": [
+    "疔疮肿毒"
+   ]
+  },
+  {
+   "name": "野菊花",
+   "raw_name": "野菊花",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦、辛，微寒。归肝、心经。",
+   "effects": "清热解毒，泻火平肝。",
+   "applications": [
+    "疔疮痈肿"
+   ]
+  },
+  {
+   "name": "重楼",
+   "raw_name": "重楼",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，微寒；有小毒。归肝经。",
+   "effects": "清热解毒，消肿止痛，凉肝定惊。",
+   "applications": []
+  },
+  {
+   "name": "拳参",
+   "raw_name": "拳参",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦、涩，微寒。归肺、肝、大肠经。",
+   "effects": "清热解毒，消肿，息风定惊，止血。",
+   "applications": [
+    "痈肿瘰疬",
+    "热病神昏",
+    "赤痢热泻",
+    "血热出血",
+    "肺热咳嗽"
+   ]
+  },
+  {
+   "name": "漏芦",
+   "raw_name": "漏芦",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒。归胃经。",
+   "effects": "清热解毒，消痈散结，通经下乳，舒筋通脉。",
+   "applications": [
+    "乳痈肿痛",
+    "乳汁不通",
+    "湿痹拘挛"
+   ]
+  },
+  {
+   "name": "土茯苓",
+   "raw_name": "土茯苓",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "甘、淡，平。归肝、胃经。",
+   "effects": "解毒，除湿，通利关节。",
+   "applications": [
+    "梅毒及汞中毒所致的肢体拘挛、",
+    "湿热淋浊",
+    "痈肿"
+   ]
+  },
+  {
+   "name": "鱼腥草",
+   "raw_name": "鱼腥草",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "辛，微寒。归肺经。",
+   "effects": "清热解毒，消痈排脓，利尿通淋。",
+   "applications": [
+    "肺痈吐脓",
+    "疮痈肿毒",
+    "热淋"
+   ]
+  },
+  {
+   "name": "金荞麦",
+   "raw_name": "金荞麦",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "微辛、涩，凉。归肺经。",
+   "effects": "清热解毒，排脓祛瘀。",
+   "applications": [
+    "肺痈吐脓",
+    "瘰疬疮疖"
+   ]
+  },
+  {
+   "name": "大血藤",
+   "raw_name": "大血藤",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，平。归大肠、肝经。",
+   "effects": "清热解毒，活血，祛风止痛。",
+   "applications": [
+    "肠痈腹痛",
+    "血滞经闭痛经",
+    "风湿痹痛"
+   ]
+  },
+  {
+   "name": "败酱草",
+   "raw_name": "败酱草",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "辛、苦，微寒。归胃、大肠、肝经。",
+   "effects": "清热解毒，消痈排脓，祛瘀止痛。",
+   "applications": [
+    "肠痈肺痈",
+    "产后瘀阻腹痛"
+   ]
+  },
+  {
+   "name": "射干",
+   "raw_name": "射干",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒。归肺经。",
+   "effects": "清热解毒，消痰，利咽。",
+   "applications": [
+    "热毒痰火郁结",
+    "痰涎壅盛"
+   ]
+  },
+  {
+   "name": "山豆根",
+   "raw_name": "山豆根",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒；有毒。归肺、胃经。",
+   "effects": "清热解毒，消肿利咽。",
+   "applications": [
+    "火毒蕴结",
+    "齿龈肿痛"
+   ]
+  },
+  {
+   "name": "青果",
+   "raw_name": "青果",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "辛，平。归肺经。",
+   "effects": "清肺，解毒利咽，止血。",
+   "applications": [
+    "风热郁肺",
+    "衄血"
+   ]
+  },
+  {
+   "name": "木蝴蝶",
+   "raw_name": "木蝴蝶",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "甘、酸，平。归肺、胃经。",
+   "effects": "清热解毒，利咽，生津。",
+   "applications": [
+    "咽喉肿痛",
+    "鱼蟹中毒"
+   ]
+  },
+  {
+   "name": "白头翁",
+   "raw_name": "白头翁",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒。归胃、大肠经。",
+   "effects": "清热解毒，凉血止痢。",
+   "applications": [
+    "热毒血痢",
+    "阴痒带下"
+   ]
+  },
+  {
+   "name": "马齿苋",
+   "raw_name": "马齿苋",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "酸，寒。归肝、大肠经。",
+   "effects": "清热解毒，凉血止血，止痢。",
+   "applications": [
+    "热毒血痢"
+   ]
+  },
+  {
+   "name": "鸦胆子",
+   "raw_name": "鸦胆子",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒；有小毒。归大肠、肝经。",
+   "effects": "清热解毒，止痢，截疟；外用腐蚀赘疣。",
+   "applications": [
+    "热毒血痢",
+    "疟疾",
+    "赘疣鸡眼"
+   ]
+  },
+  {
+   "name": "地锦草",
+   "raw_name": "地锦草",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "辛，平。归肝、大肠经。",
+   "effects": "清热解毒，凉血止血，利湿退黄。",
+   "applications": [
+    "热泻热痢",
+    "血热出血",
+    "湿热黄疸"
+   ]
+  },
+  {
+   "name": "半边莲",
+   "raw_name": "半边莲",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "辛，平。归心、小肠、肺经。",
+   "effects": "清热解毒，利尿消肿。",
+   "applications": [
+    "痈肿疔疮",
+    "鼓胀水肿",
+    "湿疹湿疮"
+   ]
+  },
+  {
+   "name": "白花蛇舌草",
+   "raw_name": "白花蛇舌草",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "微苦、甘，寒。归胃、大肠、小肠经。",
+   "effects": "清热解毒，利湿通淋。",
+   "applications": [
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "山慈菇",
+   "raw_name": "山慈菇",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "甘、微辛，凉。归肝、脾经。",
+   "effects": "清热解毒，化痰散结。",
+   "applications": [
+    "痈肿疔毒"
+   ]
+  },
+  {
+   "name": "千里光",
+   "raw_name": "千里光",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，寒。归肺、肝经。",
+   "effects": "清热解毒，清肝明目，利湿。",
+   "applications": [
+    "痈肿疮毒",
+    "感冒发热",
+    "目赤肿痛",
+    "湿热泻痢"
+   ]
+  },
+  {
+   "name": "白蔹",
+   "raw_name": "白蔹",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦，微寒。归心、胃经。",
+   "effects": "清热解毒，消痈散结，敛疮生肌。",
+   "applications": [
+    "痈疽发背"
+   ]
+  },
+  {
+   "name": "四季青",
+   "raw_name": "四季青",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "苦、涩，凉。归肺、大肠、膀胱经。",
+   "effects": "清热解毒，消肿祛瘀，凉血止血，敛疮。",
+   "applications": [
+    "烧烫伤",
+    "肺热咳嗽"
+   ]
+  },
+  {
+   "name": "绿豆",
+   "raw_name": "绿豆",
+   "chapter": "清热药",
+   "section": "清热解毒药",
+   "nature": "甘，寒。归心，胃经。",
+   "effects": "清热解毒，消暑，利水。",
+   "applications": [
+    "痈肿疮毒",
+    "药食中毒",
+    "暑热烦渴"
+   ]
+  },
+  {
+   "name": "生地黄",
+   "raw_name": "生地黄",
+   "chapter": "清热药",
+   "section": "清热凉血药",
+   "nature": "甘，寒。归心、肝、肾经。",
+   "effects": "清热凉血，养阴生津。",
+   "applications": [
+    "热入营血",
+    "血热出血",
+    "热病伤阴"
+   ]
+  },
+  {
+   "name": "玄参",
+   "raw_name": "玄参",
+   "chapter": "清热药",
+   "section": "清热凉血药",
+   "nature": "甘、苦、咸，微寒。归肺、胃、肾经。",
+   "effects": "清热凉血，滋阴降火，解毒散结。",
+   "applications": [
+    "热入营血",
+    "热病伤阴",
+    "目赤肿痛"
+   ]
+  },
+  {
+   "name": "牡丹皮",
+   "raw_name": "牡丹皮",
+   "chapter": "清热药",
+   "section": "清热凉血药",
+   "nature": "苦、辛，微寒。归心、肝、肾经。",
+   "effects": "清热凉血，活血化瘀。",
+   "applications": [
+    "热入营血"
+   ]
+  },
+  {
+   "name": "赤芍",
+   "raw_name": "赤芍",
+   "chapter": "清热药",
+   "section": "清热凉血药",
+   "nature": "苦、微寒。归肝经",
+   "effects": "清热凉血，散瘀止痛。",
+   "applications": [
+    "热入营血",
+    "目赤肿痛",
+    "肝郁胁痛"
+   ]
+  },
+  {
+   "name": "紫草",
+   "raw_name": "紫草",
+   "chapter": "清热药",
+   "section": "清热凉血药",
+   "nature": "甘、咸，寒。归心、肝经。",
+   "effects": "清热凉血，活血解毒，透疹消斑。",
+   "applications": [
+    "血热毒盛",
+    "疮疡"
+   ]
+  },
+  {
+   "name": "水牛角",
+   "raw_name": "水牛角",
+   "chapter": "清热药",
+   "section": "清热凉血药",
+   "nature": "苦，寒。归心、肝经。",
+   "effects": "清热凉血，解毒，定惊。",
+   "applications": [
+    "温病高热",
+    "血热毒盛"
+   ]
+  },
+  {
+   "name": "青蒿",
+   "raw_name": "青蒿",
+   "chapter": "清热药",
+   "section": "清虚热药",
+   "nature": "苦、辛，寒。归肝、胆经。",
+   "effects": "清虚热，除骨蒸，解暑热，截疟，退黄。",
+   "applications": [
+    "温邪伤阴",
+    "阴虚发热",
+    "外感暑热",
+    "疟疾寒热"
+   ]
+  },
+  {
+   "name": "白薇",
+   "raw_name": "白薇",
+   "chapter": "清热药",
+   "section": "清虚热药",
+   "nature": "苦、咸，寒。归胃、肝、肾经。",
+   "effects": "清热凉血，利尿通淋，解毒疗疮。",
+   "applications": [
+    "阴虚发热"
+   ]
+  },
+  {
+   "name": "地骨皮",
+   "raw_name": "地骨皮",
+   "chapter": "清热药",
+   "section": "清虚热药",
+   "nature": "甘，寒。归肺、肝、肾经。",
+   "effects": "凉血除蒸，清肺降火。",
+   "applications": [
+    "阴虚潮热",
+    "肺热咳嗽",
+    "血热咳血衄血",
+    "内热消渴"
+   ]
+  },
+  {
+   "name": "银柴胡",
+   "raw_name": "银柴胡",
+   "chapter": "清热药",
+   "section": "清虚热药",
+   "nature": "甘，微寒。归肝、胃经。",
+   "effects": "清虚热，除疳热。",
+   "applications": [
+    "阴虚发热",
+    "小儿疳积发热"
+   ]
+  },
+  {
+   "name": "胡黄连",
+   "raw_name": "胡黄连",
+   "chapter": "清热药",
+   "section": "清虚热药",
+   "nature": "苦，寒。归肝、胃、大肠经。",
+   "effects": "退虚热，除疳热，清湿热。",
+   "applications": [
+    "阴虚发热"
+   ]
+  },
+  {
+   "name": "大黄",
+   "raw_name": "大黄",
+   "chapter": "泻下药",
+   "section": "攻下药",
+   "nature": "苦，寒。归脾、胃、大肠、肝、心包经。",
+   "effects": "泻下攻积，清热泻火，凉血解毒，止血，逐瘀通经，利湿退黄。",
+   "applications": [
+    "实热积滞便秘",
+    "血热吐衄",
+    "痈肿疔疮",
+    "瘀血经闭",
+    "湿热痢疾"
+   ]
+  },
+  {
+   "name": "芒硝",
+   "raw_name": "芒硝",
+   "chapter": "泻下药",
+   "section": "攻下药",
+   "nature": "咸、苦，寒。归胃、大肠经。",
+   "effects": "泻下通便，润燥软坚，清火消肿。",
+   "applications": [
+    "实热积滞",
+    "肠痈腹痛",
+    "乳痈"
+   ]
+  },
+  {
+   "name": "番泻叶",
+   "raw_name": "番泻叶",
+   "chapter": "泻下药",
+   "section": "攻下药",
+   "nature": "甘、苦，寒。归大肠经。",
+   "effects": "泻热行滞，通便，利水。",
+   "applications": [
+    "实热积滞",
+    "水肿胀满"
+   ]
+  },
+  {
+   "name": "芦荟",
+   "raw_name": "芦荟",
+   "chapter": "泻下药",
+   "section": "攻下药",
+   "nature": "苦，寒。归肝、胃、大肠经。",
+   "effects": "泻下通便，清肝泻火，杀虫疗疳。",
+   "applications": [
+    "热结便秘",
+    "惊痫抽搐",
+    "小儿疳积"
+   ]
+  },
+  {
+   "name": "火麻仁",
+   "raw_name": "火麻仁",
+   "chapter": "泻下药",
+   "section": "润下药",
+   "nature": "甘，平。归脾、胃、大肠经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "松子仁",
+   "raw_name": "松子仁",
+   "chapter": "泻下药",
+   "section": "润下药",
+   "nature": "辛、苦、甘，平。归脾、大肠、小肠经。",
+   "effects": "润肠通便，下气利水。",
+   "applications": [
+    "津枯肠燥",
+    "水肿"
+   ]
+  },
+  {
+   "name": "甘遂",
+   "raw_name": "甘遂",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "苦，寒；有毒。归肺、肾、大肠经。",
+   "effects": "泻水逐饮，消肿散结。",
+   "applications": [
+    "水肿胀满",
+    "风痰癫痫",
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "京大戟",
+   "raw_name": "京大戟",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "苦，寒；有毒。归肺、脾、肾经。",
+   "effects": "泻水逐饮，消肿散结。",
+   "applications": [
+    "水肿胀满"
+   ]
+  },
+  {
+   "name": "芫花",
+   "raw_name": "芫花",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "苦、辛，温；有毒。归肺、脾、肾经。",
+   "effects": "泻水逐饮，祛痰止咳；外用杀虫疗疮。",
+   "applications": [
+    "水肿胀满",
+    "疥癣秃疮"
+   ]
+  },
+  {
+   "name": "商陆",
+   "raw_name": "商陆",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "苦，寒；有毒。归肺、脾、肾、大肠经。",
+   "effects": "逐水消肿，通利二便；外用解毒散结。",
+   "applications": [
+    "水肿胀满",
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "牵牛子",
+   "raw_name": "牵牛子",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "苦，寒；有毒。归肺、肾、大肠经。",
+   "effects": "泻水通便，消痰涤饮，杀虫攻积。",
+   "applications": [
+    "水肿胀满",
+    "痰饮积聚"
+   ]
+  },
+  {
+   "name": "巴豆霜",
+   "raw_name": "巴豆霜",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "辛，热；有大毒。归胃、大肠经。",
+   "effects": "峻下冷积，逐水退肿，豁痰利咽；外用蚀疮。",
+   "applications": [
+    "寒积便秘"
+   ]
+  },
+  {
+   "name": "千金子",
+   "raw_name": "千金子",
+   "chapter": "泻下药",
+   "section": "峻下逐水药",
+   "nature": "辛，温；有毒。归肝、肾、大肠经。",
+   "effects": "泻下逐水，破血消癥；外用疗癣蚀疣。",
+   "applications": [
+    "二便不通"
+   ]
+  },
+  {
+   "name": "独活",
+   "raw_name": "独活",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "辛、苦，微温。归肾、膀胱经。",
+   "effects": "祛风除湿，通痹止痛，解表。",
+   "applications": [
+    "风寒湿痹",
+    "风寒夹湿头痛",
+    "少阴伏风头痛"
+   ]
+  },
+  {
+   "name": "威灵仙",
+   "raw_name": "威灵仙",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "辛、咸，温。归膀胱经。",
+   "effects": "祛风湿，通经络，止痛，消骨骾。",
+   "applications": [
+    "风湿痹痛",
+    "骨骾咽喉"
+   ]
+  },
+  {
+   "name": "徐长卿",
+   "raw_name": "徐长卿",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "辛，温。归肝、胃经。",
+   "effects": "祛风除湿，止痛，止痒。",
+   "applications": [
+    "风湿痹痛",
+    "胃痛胀满"
+   ]
+  },
+  {
+   "name": "川乌",
+   "raw_name": "川乌",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "辛、苦，热。归心、肝、肾、脾经。生川乌有大毒，制川乌有毒。",
+   "effects": "祛风除湿，温经止痛。",
+   "applications": [
+    "风寒湿痹",
+    "心腹冷痛"
+   ]
+  },
+  {
+   "name": "蕲蛇",
+   "raw_name": "蕲蛇",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "甘、咸，温；有毒。归肝经。",
+   "effects": "祛风，通络，止痉。",
+   "applications": [
+    "风湿顽痹",
+    "中风口眼㖞斜",
+    "小儿惊风",
+    "麻风"
+   ]
+  },
+  {
+   "name": "乌梢蛇",
+   "raw_name": "乌梢蛇",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "甘，平。归肝经。",
+   "effects": "祛风，通络，止痉。",
+   "applications": [
+    "风湿顽痹"
+   ]
+  },
+  {
+   "name": "木瓜",
+   "raw_name": "木瓜",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "酸，温。归肝、脾经。",
+   "effects": "舒筋活络，和胃化湿。",
+   "applications": [
+    "湿痹拘挛",
+    "脚气浮肿",
+    "暑湿吐泻"
+   ]
+  },
+  {
+   "name": "蚕沙",
+   "raw_name": "蚕沙",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "甘、辛，温。归肝、脾、胃经。",
+   "effects": "祛风除湿，和胃化湿。",
+   "applications": [
+    "风湿痹证",
+    "吐泻转筋",
+    "风疹、湿疹瘙痒"
+   ]
+  },
+  {
+   "name": "伸筋草",
+   "raw_name": "伸筋草",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "微苦、辛，温。归肝、脾、肾经。",
+   "effects": "祛风除湿，舒筋活络。",
+   "applications": [
+    "风寒湿痹",
+    "跌打损伤"
+   ]
+  },
+  {
+   "name": "油松节",
+   "raw_name": "油松节",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "苦、辛，温。归肝、肾经。",
+   "effects": "祛风除湿，通络止痛。",
+   "applications": [
+    "风寒湿痹",
+    "跌打伤痛"
+   ]
+  },
+  {
+   "name": "海风藤",
+   "raw_name": "海风藤",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "辛、苦，微温。归肝经。",
+   "effects": "祛风湿，通经络，止痹痛。",
+   "applications": [
+    "风寒湿痹",
+    "跌打损伤"
+   ]
+  },
+  {
+   "name": "青风藤",
+   "raw_name": "青风藤",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "苦、辛，平。归肝、脾经。",
+   "effects": "祛风湿，通经络，利小便。",
+   "applications": [
+    "风湿痹痛",
+    "水肿"
+   ]
+  },
+  {
+   "name": "丁公藤",
+   "raw_name": "丁公藤",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "苦、辛，微温；有大毒。归肝、脾、肾经。",
+   "effects": "祛风除湿，活血止痛，续筋接骨。",
+   "applications": [
+    "风湿痹证",
+    "跌打损伤"
+   ]
+  },
+  {
+   "name": "路路通",
+   "raw_name": "路路通",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "苦，平。归肝、肾经。",
+   "effects": "祛风活络，利水，通经。",
+   "applications": [
+    "风湿痹痛",
+    "水肿胀满",
+    "跌打损伤",
+    "经行不畅",
+    "乳少"
+   ]
+  },
+  {
+   "name": "穿山龙",
+   "raw_name": "穿山龙",
+   "chapter": "祛风湿药",
+   "section": "祛风寒湿药",
+   "nature": "甘、苦，温。归肝、肾、肺经。",
+   "effects": "祛风除湿，舒筋通络，活血止痛，止咳平喘。",
+   "applications": [
+    "风湿痹病",
+    "跌扑损伤",
+    "咳嗽气喘"
+   ]
+  },
+  {
+   "name": "秦艽",
+   "raw_name": "秦艽",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "辛、苦，平。归胃、肝、胆经。",
+   "effects": "祛风湿，清湿热，舒筋络，止痹痛，退虚热。",
+   "applications": [
+    "风湿痹证",
+    "中风半身不遂",
+    "湿热黄疸"
+   ]
+  },
+  {
+   "name": "防己",
+   "raw_name": "防己",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "苦，寒。归膀胱、肺经。",
+   "effects": "祛风湿，止痛，利水消肿。",
+   "applications": [
+    "风湿痹痛",
+    "水肿"
+   ]
+  },
+  {
+   "name": "桑枝",
+   "raw_name": "桑枝",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "辛、苦，寒。归肝、肾经。",
+   "effects": "祛风湿，利关节，解毒。",
+   "applications": [
+    "风湿痹痛",
+    "中风半身不遂",
+    "风疹"
+   ]
+  },
+  {
+   "name": "海桐皮",
+   "raw_name": "海桐皮",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "辛、苦、甘，凉。归肝经。",
+   "effects": "祛风湿，通经络，平肝。",
+   "applications": [
+    "风湿痹证",
+    "中风半身不遂",
+    "风疹",
+    "肝阳上亢"
+   ]
+  },
+  {
+   "name": "络石藤",
+   "raw_name": "络石藤",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "苦、辛，平。归肝经。",
+   "effects": "祛风湿，通络止痛，杀虫止痒。",
+   "applications": [
+    "风湿痹证",
+    "疥癣"
+   ]
+  },
+  {
+   "name": "雷公藤",
+   "raw_name": "雷公藤",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "苦、辛，寒；有大毒。归肝、肾经。",
+   "effects": "祛风除湿，活血通络，消肿止痛，杀虫解毒。",
+   "applications": [
+    "风湿顽痹"
+   ]
+  },
+  {
+   "name": "老鹳草",
+   "raw_name": "老鹳草",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "辛、苦，平。归肝、肾、脾经。",
+   "effects": "祛风湿，通经络，止泻痢，清热解毒。",
+   "applications": [
+    "风湿痹痛",
+    "泄泻痢疾",
+    "疮疡"
+   ]
+  },
+  {
+   "name": "丝瓜络",
+   "raw_name": "丝瓜络",
+   "chapter": "祛风湿药",
+   "section": "祛风湿热药",
+   "nature": "甘，平。归肺、胃、肝经。",
+   "effects": "祛风，通络，活血，下乳。",
+   "applications": [
+    "风湿痹痛",
+    "胸胁胀痛",
+    "乳汁不通"
+   ]
+  },
+  {
+   "name": "五加皮",
+   "raw_name": "五加皮",
+   "chapter": "祛风湿药",
+   "section": "祛风湿强筋骨药",
+   "nature": "辛、苦，温。归肝、肾经。",
+   "effects": "祛风除湿，补益肝肾，强筋壮骨，利水消肿。",
+   "applications": [
+    "风湿痹病",
+    "筋骨痿软",
+    "水肿"
+   ]
+  },
+  {
+   "name": "桑寄生",
+   "raw_name": "桑寄生",
+   "chapter": "祛风湿药",
+   "section": "祛风湿强筋骨药",
+   "nature": "苦、甘，平。归肝、肾经。",
+   "effects": "祛风湿，补肝肾，强筋骨，安胎元。",
+   "applications": [
+    "风湿痹痛"
+   ]
+  },
+  {
+   "name": "狗脊",
+   "raw_name": "狗脊",
+   "chapter": "祛风湿药",
+   "section": "祛风湿强筋骨药",
+   "nature": "苦、甘，温。归肝、肾经。",
+   "effects": "祛风湿，补肝肾，强腰膝。",
+   "applications": []
+  },
+  {
+   "name": "千年健",
+   "raw_name": "千年健",
+   "chapter": "祛风湿药",
+   "section": "祛风湿强筋骨药",
+   "nature": "苦、辛，温。归肝、肾经。",
+   "effects": "祛风湿，强筋骨。",
+   "applications": []
+  },
+  {
+   "name": "雪莲花",
+   "raw_name": "雪莲花本草纲目拾遗",
+   "chapter": "祛风湿药",
+   "section": "祛风湿强筋骨药",
+   "nature": "甘、微苦，温。归肝、肾经。",
+   "effects": "祛风湿，强筋骨，补肾阳，调冲任。",
+   "applications": [
+    "风湿痹证",
+    "肾虚阳痿",
+    "月经不调"
+   ]
+  },
+  {
+   "name": "广藿香",
+   "raw_name": "广藿香",
+   "chapter": "化湿药",
+   "section": "广藿香Guǎnghuòxiāng（《名医别录》）",
+   "nature": "辛，微温。归脾、胃、肺经。",
+   "effects": "芳香化湿，和中止呕，发表解暑。",
+   "applications": [
+    "湿浊中阻",
+    "呕吐",
+    "暑湿表证"
+   ]
+  },
+  {
+   "name": "佩兰",
+   "raw_name": "佩兰",
+   "chapter": "化湿药",
+   "section": "佩 兰Pèilán（《神农本草经》）",
+   "nature": "辛，平。归脾、胃、肺经。",
+   "effects": "芳香化湿，醒脾开胃，发表解暑。",
+   "applications": [
+    "湿浊中阻",
+    "脾经湿热",
+    "暑湿表证"
+   ]
+  },
+  {
+   "name": "苍术",
+   "raw_name": "苍术",
+   "chapter": "化湿药",
+   "section": "苍 术Cāngzhú（《神农本草经》）",
+   "nature": "辛、苦，温。归脾、胃、肝经。",
+   "effects": "燥湿健脾，祛风散寒，明目。",
+   "applications": [
+    "湿阻中焦",
+    "风湿痹痛",
+    "风寒感冒",
+    "夜盲"
+   ]
+  },
+  {
+   "name": "厚朴",
+   "raw_name": "厚朴",
+   "chapter": "化湿药",
+   "section": "厚 朴Hòupò（《神农本草经》）",
+   "nature": "苦、辛，温。归脾、胃、肺、大肠经。",
+   "effects": "燥湿，行气，消积，消痰平喘。",
+   "applications": [
+    "湿滞伤中",
+    "食积气滞",
+    "痰饮喘咳"
+   ]
+  },
+  {
+   "name": "砂仁",
+   "raw_name": "砂仁",
+   "chapter": "化湿药",
+   "section": "砂 仁Shārén（《药性论》）",
+   "nature": "辛，温。归脾、胃、肾经。",
+   "effects": "化湿开胃，温中止泻，理气安胎。",
+   "applications": [
+    "湿浊中阻",
+    "脾胃虚寒",
+    "妊娠恶阻"
+   ]
+  },
+  {
+   "name": "豆蔻",
+   "raw_name": "豆蔻",
+   "chapter": "化湿药",
+   "section": "豆 蔻Dòukòu（《名医别录》）",
+   "nature": "辛，温。归肺、脾、胃经。",
+   "effects": "化湿行气，温中止呕，开胃消食。",
+   "applications": [
+    "湿浊中阻",
+    "湿温初起",
+    "寒湿呕逆"
+   ]
+  },
+  {
+   "name": "草豆蔻",
+   "raw_name": "草豆蔻",
+   "chapter": "化湿药",
+   "section": "草豆蔻Cǎodòukòu（《雷公炮炙论》）",
+   "nature": "辛，温。归脾、胃经。",
+   "effects": "燥湿行气，温中止呕。",
+   "applications": [
+    "寒湿内阻",
+    "嗳气呕逆"
+   ]
+  },
+  {
+   "name": "草果",
+   "raw_name": "草果",
+   "chapter": "化湿药",
+   "section": "草 果Cǎoguǒ（《饮膳正要》）",
+   "nature": "辛，温。归脾、胃经。",
+   "effects": "燥湿温中，截疟除痰。",
+   "applications": [
+    "寒湿内阻",
+    "疟疾寒热"
+   ]
+  },
+  {
+   "name": "茯苓",
+   "raw_name": "茯苓",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘、淡，平。归心、肺、脾、肾经。",
+   "effects": "利水渗湿，健脾，宁心安神。",
+   "applications": [
+    "水肿尿少",
+    "痰饮眩悸",
+    "脾虚食少"
+   ]
+  },
+  {
+   "name": "薏苡仁",
+   "raw_name": "薏苡仁",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘、淡，凉。归脾、胃、肺经。",
+   "effects": "利水渗湿，健脾止泻，除痹，排脓，解毒散结。",
+   "applications": [
+    "水肿",
+    "脾虚泄泻",
+    "湿痹拘挛",
+    "肺痈",
+    "赘疣"
+   ]
+  },
+  {
+   "name": "猪苓",
+   "raw_name": "猪苓",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘、淡，平。归肾、膀胱经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "泽泻",
+   "raw_name": "泽泻",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘、淡，寒。归肾、膀胱经。",
+   "effects": "利水渗湿，泄热，化浊降脂。",
+   "applications": [
+    "水肿胀满",
+    "热淋涩痛",
+    "高脂血症"
+   ]
+  },
+  {
+   "name": "冬瓜皮",
+   "raw_name": "冬瓜皮",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘，凉。归脾、小肠经。",
+   "effects": "利尿消肿，清热解暑。",
+   "applications": [
+    "水肿胀满",
+    "暑热口渴"
+   ]
+  },
+  {
+   "name": "玉米须",
+   "raw_name": "玉米须",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘，平。归膀胱、肝、胆经。",
+   "effects": "利水消肿，利湿退黄。",
+   "applications": [
+    "水肿",
+    "黄疸"
+   ]
+  },
+  {
+   "name": "香加皮",
+   "raw_name": "香加皮",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘，平。归肺、肾经。",
+   "applications": [
+    "水肿胀满",
+    "淋证"
+   ],
+   "effects": ""
+  },
+  {
+   "name": "枳椇子",
+   "raw_name": "枳椇子",
+   "chapter": "利水渗湿药",
+   "section": "利水消肿药",
+   "nature": "甘，平。归胃经。",
+   "effects": "利水消肿，解酒毒。",
+   "applications": [
+    "水肿",
+    "醉酒"
+   ]
+  },
+  {
+   "name": "车前子",
+   "raw_name": "车前子",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘，寒。归肝、肾、肺、小肠经。",
+   "effects": "清热利尿通淋，渗湿止泻，明目，祛痰。",
+   "applications": [
+    "热淋涩痛",
+    "暑湿泄泻",
+    "目赤肿痛",
+    "痰热咳嗽"
+   ]
+  },
+  {
+   "name": "滑石",
+   "raw_name": "滑石",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘、淡，寒。归膀胱、肺、胃经。",
+   "effects": "利尿通淋，清热解暑；外用祛湿敛疮。",
+   "applications": [
+    "热淋",
+    "暑湿烦渴",
+    "湿热水泻",
+    "湿疮"
+   ]
+  },
+  {
+   "name": "木通",
+   "raw_name": "木通",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "苦，寒。归心、小肠、膀胱经。",
+   "effects": "利尿通淋，清心除烦，通经下乳。",
+   "applications": [
+    "淋证",
+    "心烦尿赤",
+    "经闭乳少"
+   ]
+  },
+  {
+   "name": "通草",
+   "raw_name": "通草",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘、淡，微寒。归肺、胃经。",
+   "effects": "清热利尿，通气下乳。",
+   "applications": []
+  },
+  {
+   "name": "萹蓄",
+   "raw_name": "萹蓄",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "苦，寒。归心、小肠经。",
+   "effects": "利尿通淋，活血通经。",
+   "applications": [
+    "热淋",
+    "瘀阻经闭"
+   ]
+  },
+  {
+   "name": "地肤子",
+   "raw_name": "地肤子",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "辛、苦，寒。归肾、膀胱经。",
+   "effects": "清热利湿，祛风止痒。",
+   "applications": [
+    "小便不利"
+   ]
+  },
+  {
+   "name": "海金沙",
+   "raw_name": "海金沙",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘、咸，寒。归膀胱、小肠经。",
+   "effects": "清热利湿，通淋止痛。",
+   "applications": []
+  },
+  {
+   "name": "石韦",
+   "raw_name": "石韦",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘、苦，微寒。归肺、膀胱经。",
+   "effects": "利尿通淋，清肺止咳，凉血止血。",
+   "applications": [
+    "热淋",
+    "肺热喘咳",
+    "血热出血"
+   ]
+  },
+  {
+   "name": "冬葵子",
+   "raw_name": "冬葵子",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘、涩，凉。归大肠、小肠、膀胱经。",
+   "effects": "清热利尿，下乳，润肠。",
+   "applications": [
+    "淋证",
+    "乳汁不通",
+    "肠燥便秘"
+   ]
+  },
+  {
+   "name": "灯心草",
+   "raw_name": "灯心草",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "甘、淡，微寒。归心、肺、小肠经。",
+   "effects": "利小便，清心火。",
+   "applications": [
+    "热淋",
+    "心烦失眠"
+   ]
+  },
+  {
+   "name": "萆薢",
+   "raw_name": "萆薢",
+   "chapter": "利水渗湿药",
+   "section": "利尿通淋药",
+   "nature": "苦，平。归肾、胃经。",
+   "effects": "利湿去浊，祛风除痹。",
+   "applications": [
+    "膏淋",
+    "风湿痹痛"
+   ]
+  },
+  {
+   "name": "茵陈",
+   "raw_name": "茵陈",
+   "chapter": "利水渗湿药",
+   "section": "利湿退黄药",
+   "nature": "苦、辛，微寒。归脾、胃、肝、胆经。",
+   "effects": "清利湿热，利胆退黄。",
+   "applications": [
+    "黄疸尿少",
+    "湿温暑湿",
+    "湿疮瘙痒"
+   ]
+  },
+  {
+   "name": "金钱草",
+   "raw_name": "金钱草",
+   "chapter": "利水渗湿药",
+   "section": "利湿退黄药",
+   "nature": "甘、淡、咸，微寒。归肝、胆、肾、膀胱经。",
+   "effects": "利湿退黄，利尿通淋，解毒消肿。",
+   "applications": [
+    "湿热黄疸",
+    "石淋",
+    "痈肿疔疮"
+   ]
+  },
+  {
+   "name": "虎杖",
+   "raw_name": "虎杖",
+   "chapter": "利水渗湿药",
+   "section": "利湿退黄药",
+   "nature": "苦，微寒。归肝、胆、肺经。",
+   "effects": "利湿退黄，清热解毒，散瘀止痛，化痰止咳。",
+   "applications": [
+    "湿热黄疸",
+    "痈肿疮毒",
+    "经闭",
+    "肺热咳嗽"
+   ]
+  },
+  {
+   "name": "地耳草",
+   "raw_name": "地耳草",
+   "chapter": "利水渗湿药",
+   "section": "利湿退黄药",
+   "nature": "苦，凉。归肝、胆经。",
+   "effects": "利湿退黄，清热解毒，活血消肿。",
+   "applications": [
+    "湿热黄疸",
+    "肺痈",
+    "跌打损伤"
+   ]
+  },
+  {
+   "name": "鸡骨草",
+   "raw_name": "鸡骨草",
+   "chapter": "利水渗湿药",
+   "section": "利湿退黄药",
+   "nature": "甘、淡，凉。归肝、胆、小肠经。",
+   "effects": "利湿退黄，清热解毒。",
+   "applications": [
+    "湿热黄疸",
+    "痈肿疮疡"
+   ]
+  },
+  {
+   "name": "珍珠草",
+   "raw_name": "珍珠草",
+   "chapter": "利水渗湿药",
+   "section": "利湿退黄药",
+   "nature": "甘、微苦，凉。归肝、胃经。",
+   "effects": "利湿退黄，清热解毒，疏肝止痛。",
+   "applications": [
+    "湿热黄疸",
+    "乳痈肿痛",
+    "胁肋不舒"
+   ]
+  },
+  {
+   "name": "附子",
+   "raw_name": "附子",
+   "chapter": "温里药",
+   "section": "附 子Fùzǐ（《神农本草经》）",
+   "nature": "辛、甘，大热；有毒。归心、肾、脾经。",
+   "effects": "回阳救逆，补火助阳，散寒止痛。",
+   "applications": [
+    "亡阳虚脱",
+    "肾阳虚衰、阳痿宫冷"
+   ]
+  },
+  {
+   "name": "干姜",
+   "raw_name": "干姜",
+   "chapter": "温里药",
+   "section": "干 姜Gānjiāng（《神农本草经》）",
+   "nature": "辛，热。归脾、胃、肾、心、肺经。",
+   "effects": "温中散寒，回阳通脉，温肺化饮。",
+   "applications": [
+    "脾胃寒证",
+    "亡阳证",
+    "寒饮喘咳"
+   ]
+  },
+  {
+   "name": "肉桂",
+   "raw_name": "肉桂",
+   "chapter": "温里药",
+   "section": "肉 桂Ròuguì（《神农本草经》）",
+   "nature": "辛、甘，大热。归肾、脾、心、肝经。",
+   "effects": "补火助阳，散寒止痛，温通经脉，引火归元。",
+   "applications": [
+    "肾阳不足",
+    "心腹冷痛",
+    "冲任虚寒、寒凝血滞之痛经经闭",
+    "肾虚作喘"
+   ]
+  },
+  {
+   "name": "吴茱萸",
+   "raw_name": "吴茱萸",
+   "chapter": "温里药",
+   "section": "吴茱萸Wúzhūyú（《神农本草经》）",
+   "nature": "辛、苦，热；有小毒。归肝、脾、胃、肾经。",
+   "effects": "散寒止痛，降逆止呕，助阳止泻。",
+   "applications": [
+    "寒滞肝脉",
+    "脘腹胀痛",
+    "脾肾阳虚"
+   ]
+  },
+  {
+   "name": "小茴香",
+   "raw_name": "小茴香",
+   "chapter": "温里药",
+   "section": "小茴香Xiǎohuíxiāng（《新修本草》）",
+   "nature": "辛，温。归肝、肾、脾、胃经。",
+   "effects": "散寒止痛，理气和胃。",
+   "applications": [
+    "寒疝腹痛",
+    "脾胃虚寒气滞"
+   ]
+  },
+  {
+   "name": "丁香",
+   "raw_name": "丁香",
+   "chapter": "温里药",
+   "section": "丁 香Dīngxiāng（《雷公炮炙论》）",
+   "nature": "辛，温。归脾、胃、肾经。",
+   "effects": "温中降逆，散寒止痛，温肾助阳。",
+   "applications": [
+    "脾胃虚寒",
+    "心腹冷痛",
+    "肾虚阳痿"
+   ]
+  },
+  {
+   "name": "高良姜",
+   "raw_name": "高良姜",
+   "chapter": "温里药",
+   "section": "高良姜Gāoliángjiāng（《名医别录》）",
+   "nature": "辛，热。归脾、胃经。",
+   "effects": "温中止呕，散寒止痛。",
+   "applications": [
+    "胃寒脘腹冷痛",
+    "胃寒呕吐"
+   ]
+  },
+  {
+   "name": "花椒",
+   "raw_name": "花椒",
+   "chapter": "温里药",
+   "section": "花 椒Huājiāo（《神农本草经》）",
+   "nature": "辛，温。归脾、胃、肾经。",
+   "effects": "温中止痛，杀虫止痒。",
+   "applications": [
+    "中寒脘腹冷痛",
+    "虫积腹痛",
+    "湿疹"
+   ]
+  },
+  {
+   "name": "胡椒",
+   "raw_name": "胡椒",
+   "chapter": "温里药",
+   "section": "胡 椒Hújiāo（《新修本草》）",
+   "nature": "辛，热。归胃、大肠经。",
+   "effects": "温中散寒，下气，消痰。",
+   "applications": [
+    "胃寒呕吐",
+    "癫痫痰多"
+   ]
+  },
+  {
+   "name": "荜茇",
+   "raw_name": "荜茇",
+   "chapter": "温里药",
+   "section": "荜 茇Bìbó（《新修本草》）",
+   "nature": "辛，热。归胃、大肠经。",
+   "effects": "温中散寒，下气止痛。",
+   "applications": [
+    "中寒脘腹冷痛",
+    "寒凝气滞"
+   ]
+  },
+  {
+   "name": "荜澄茄",
+   "raw_name": "荜澄茄",
+   "chapter": "温里药",
+   "section": "荜澄茄Bìchéngqié（《雷公炮炙论》）",
+   "nature": "辛，温。归脾、胃、肾、膀胱经。",
+   "effects": "温中散寒，行气止痛。",
+   "applications": [
+    "胃寒呕逆",
+    "寒疝腹痛",
+    "寒湿郁滞"
+   ]
+  },
+  {
+   "name": "陈皮",
+   "raw_name": "陈皮",
+   "chapter": "理气药",
+   "section": "陈 皮Chénpí（《神农本草经》）",
+   "nature": "苦、辛，温。归脾、肺经。",
+   "effects": "理气健脾，燥湿化痰。",
+   "applications": [
+    "脾胃气滞、湿阻之脘腹胀满、食",
+    "呕吐",
+    "湿痰寒痰",
+    "胸痹"
+   ]
+  },
+  {
+   "name": "青皮",
+   "raw_name": "青皮",
+   "chapter": "理气药",
+   "section": "青 皮Qīngpí（《本草图经》）",
+   "nature": "苦、辛，温。归肝、胆、胃经。",
+   "effects": "疏肝破气，消积化滞。",
+   "applications": [
+    "肝郁气滞",
+    "食积气滞",
+    "癥瘕积聚"
+   ]
+  },
+  {
+   "name": "枳实",
+   "raw_name": "枳实",
+   "chapter": "理气药",
+   "section": "枳 实Zhǐshí（《神农本草经》）",
+   "nature": "苦、辛、酸，微寒。归脾、胃经。",
+   "effects": "破气消积，化痰散痞。",
+   "applications": [
+    "积滞内停",
+    "痰阻气滞",
+    "脏器下垂"
+   ]
+  },
+  {
+   "name": "木香",
+   "raw_name": "木香",
+   "chapter": "理气药",
+   "section": "木 香Mùxiāng（《神农本草经》）",
+   "nature": "辛、苦，温。归脾、胃、大肠、三焦、胆经。",
+   "effects": "行气止痛，健脾消食。",
+   "applications": [
+    "脾胃气滞",
+    "泻痢后重",
+    "胸胁胀痛"
+   ]
+  },
+  {
+   "name": "沉香",
+   "raw_name": "沉香",
+   "chapter": "理气药",
+   "section": "沉 香Chénxiāng（《名医别录》）",
+   "nature": "辛、苦，微温。归脾、胃、肾经。",
+   "effects": "行气止痛，温中止呕，纳气平喘。",
+   "applications": [
+    "寒凝气滞",
+    "胃寒呕吐呃逆",
+    "肾虚气逆喘息"
+   ]
+  },
+  {
+   "name": "檀香",
+   "raw_name": "檀香",
+   "chapter": "理气药",
+   "section": "檀 香Tánxiāng（《名医别录》）",
+   "nature": "辛，温。归脾、胃、心、肺经。",
+   "effects": "行气止痛，散寒调中。",
+   "applications": []
+  },
+  {
+   "name": "川楝子",
+   "raw_name": "川楝子",
+   "chapter": "理气药",
+   "section": "川楝子Chuānliànzǐ（《神农本草经》）",
+   "nature": "苦，寒；有小毒。归肝、小肠、膀胱经。",
+   "effects": "疏肝泄热，行气止痛，杀虫。",
+   "applications": [
+    "肝郁化火",
+    "虫积腹痛"
+   ]
+  },
+  {
+   "name": "乌药",
+   "raw_name": "乌药",
+   "chapter": "理气药",
+   "section": "乌 药Wūyào（《本草拾遗》）",
+   "nature": "辛，温。归肺、脾、肾、膀胱经。",
+   "effects": "行气止痛，温肾散寒。",
+   "applications": [
+    "寒凝气滞",
+    "肾阳不足"
+   ]
+  },
+  {
+   "name": "荔枝核",
+   "raw_name": "荔枝核",
+   "chapter": "理气药",
+   "section": "荔枝核Lìzhīhé（《本草衍义》）",
+   "nature": "甘、微苦，温。归肝、肾经。",
+   "effects": "行气散结，祛寒止痛。",
+   "applications": [
+    "寒疝腹痛",
+    "胃脘胀痛"
+   ]
+  },
+  {
+   "name": "香附",
+   "raw_name": "香附",
+   "chapter": "理气药",
+   "section": "附Xiāngfù（《名医别录》）",
+   "nature": "辛、微苦、微甘，平。归肝、脾、三焦经。",
+   "effects": "疏肝解郁，理气宽中，调经止痛。",
+   "applications": [
+    "肝郁气滞",
+    "肝郁气滞",
+    "脾胃气滞"
+   ]
+  },
+  {
+   "name": "佛手",
+   "raw_name": "佛手",
+   "chapter": "理气药",
+   "section": "佛 手Fóshǒu（《滇南本草》）",
+   "nature": "辛、苦、酸，温。归肝、脾、胃、肺经。",
+   "effects": "疏肝理气，和胃止痛，燥湿化痰。",
+   "applications": [
+    "肝胃气滞",
+    "脾胃气滞",
+    "咳嗽痰多"
+   ]
+  },
+  {
+   "name": "香橼",
+   "raw_name": "香橼",
+   "chapter": "理气药",
+   "section": "香 橼Xiāngyuán（《本草拾遗》）",
+   "nature": "辛、苦、酸，温。归肝、脾、肺经。",
+   "effects": "疏肝解郁，理气宽中，燥湿化痰。",
+   "applications": [
+    "肝胃气滞",
+    "脾胃气滞",
+    "痰多咳嗽"
+   ]
+  },
+  {
+   "name": "玫瑰花",
+   "raw_name": "玫瑰花",
+   "chapter": "理气药",
+   "section": "玫瑰花Méiguīhuā（《食物本草》）",
+   "nature": "甘、微苦，温。归肝、脾经。",
+   "effects": "行气解郁，和血，止痛。",
+   "applications": [
+    "肝胃气痛",
+    "月经不调",
+    "跌扑伤痛"
+   ]
+  },
+  {
+   "name": "梅花",
+   "raw_name": "梅花",
+   "chapter": "理气药",
+   "section": "梅 花Méihuā（《本草纲目》）",
+   "nature": "微酸，平。归肝、胃、肺经。",
+   "effects": "疏肝和中，化痰散结。",
+   "applications": [
+    "肝胃气痛",
+    "梅核气",
+    "瘰疬疮毒"
+   ]
+  },
+  {
+   "name": "娑罗子",
+   "raw_name": "娑罗子",
+   "chapter": "理气药",
+   "section": "娑罗子Suōluózǐ（《本草纲目》）",
+   "nature": "甘，温。归肝、胃经。",
+   "effects": "疏肝理气，和胃止痛。",
+   "applications": []
+  },
+  {
+   "name": "薤白",
+   "raw_name": "薤白",
+   "chapter": "理气药",
+   "section": "薤 白Xièbái（《神农本草经》）",
+   "nature": "辛、苦，温。归心、肺、胃、大肠经。",
+   "effects": "通阳散结，行气异滞。",
+   "applications": [
+    "胸痹心痛",
+    "脘腹痞满胀痛"
+   ]
+  },
+  {
+   "name": "大腹皮",
+   "raw_name": "大腹皮",
+   "chapter": "理气药",
+   "section": "大腹皮Dàfùpí（《开宝本草》）",
+   "nature": "辛，微温。归脾、胃、大肠、小肠经。",
+   "effects": "行气宽中，行水消肿。",
+   "applications": [
+    "湿阻气滞",
+    "水肿胀满"
+   ]
+  },
+  {
+   "name": "甘松",
+   "raw_name": "甘松",
+   "chapter": "理气药",
+   "section": "甘 松Gānsōng（《本草拾遗》）",
+   "nature": "辛、甘，温。归脾、胃经。",
+   "effects": "理气止痛，开郁醒脾；外用祛湿消肿。",
+   "applications": [
+    "寒郁气滞",
+    "脚气肿痛"
+   ]
+  },
+  {
+   "name": "九香虫",
+   "raw_name": "九香虫",
+   "chapter": "理气药",
+   "section": "九香虫Jiǔxiāngchóng（ 《本草纲目》）",
+   "nature": "咸，温。归肝、脾、肾经。",
+   "effects": "理气止痛，温肾助阳。",
+   "applications": [
+    "胃寒胀痛",
+    "肾虚阳痿"
+   ]
+  },
+  {
+   "name": "刀豆",
+   "raw_name": "刀豆",
+   "chapter": "理气药",
+   "section": "刀 豆Dāodòu（《救荒本草》）",
+   "nature": "甘，温。归胃、肾经。",
+   "effects": "温中，下气止呃，温肾助阳。",
+   "applications": [
+    "虚寒呃逆",
+    "肾虚腰痛"
+   ]
+  },
+  {
+   "name": "柿蒂",
+   "raw_name": "柿蒂",
+   "chapter": "理气药",
+   "section": "柿 蒂Shìdì（《本草拾遗》）",
+   "nature": "苦、涩，平。归胃经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "山楂",
+   "raw_name": "山楂",
+   "chapter": "消食药",
+   "section": "山 楂Shānzhā（《本草经集注》）",
+   "nature": "酸、甘，微温。归脾、胃、肝经。",
+   "effects": "消食健胃，行气散瘀，化浊降脂。",
+   "applications": [
+    "肉食积滞",
+    "泻痢腹痛",
+    "血瘀经闭痛经",
+    "高脂血症"
+   ]
+  },
+  {
+   "name": "六神曲",
+   "raw_name": "六神曲",
+   "chapter": "消食药",
+   "section": "六神曲Liùshénqū（《药性论》）",
+   "nature": "甘、辛，温。归脾、胃经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "麦芽",
+   "raw_name": "麦芽",
+   "chapter": "消食药",
+   "section": "麦 芽Màiyá（《药性论》）",
+   "nature": "甘，平。归脾、胃经。",
+   "effects": "行气消食，健脾开胃，回乳消胀。",
+   "applications": [
+    "食积不化",
+    "乳汁郁积",
+    "肝郁胁痛"
+   ]
+  },
+  {
+   "name": "稻芽",
+   "raw_name": "稻芽",
+   "chapter": "消食药",
+   "section": "稻 芽Dàoyá（《名医别录》）",
+   "nature": "甘，温。归脾、胃经。",
+   "effects": "消食和中，健脾开胃。",
+   "applications": []
+  },
+  {
+   "name": "莱菔子",
+   "raw_name": "莱菔子",
+   "chapter": "消食药",
+   "section": "莱菔子Láifúzǐ（《日华子本草》）",
+   "nature": "辛、甘，平。归脾、胃、肺经。",
+   "effects": "消食除胀，降气化痰。",
+   "applications": [
+    "饮食停滞",
+    "痰壅气逆"
+   ]
+  },
+  {
+   "name": "鸡内金",
+   "raw_name": "鸡内金",
+   "chapter": "消食药",
+   "section": "鸡内金Jīnèijīn（《神农本草经》）",
+   "nature": "甘，平。归脾、胃、小肠、膀胱经。",
+   "effects": "健胃消食，涩精止遗，通淋化石。",
+   "applications": [
+    "食积不消",
+    "遗精",
+    "石淋涩痛"
+   ]
+  },
+  {
+   "name": "使君子",
+   "raw_name": "使君子",
+   "chapter": "驱虫药",
+   "section": "使君子Shǐjūnzǐ（《开宝本草》）",
+   "nature": "甘，温。归脾、胃经。",
+   "applications": [
+    "蛔虫病",
+    "小儿疳积"
+   ],
+   "effects": ""
+  },
+  {
+   "name": "苦楝皮",
+   "raw_name": "苦楝皮",
+   "chapter": "驱虫药",
+   "section": "苦楝皮Kǔliànpí（《名医别录》）",
+   "nature": "苦，寒；有毒。归肝、脾、胃经。",
+   "effects": "杀虫，疗癣。",
+   "applications": [
+    "蛔虫病",
+    "疥癣瘙痒"
+   ]
+  },
+  {
+   "name": "槟榔",
+   "raw_name": "槟榔",
+   "chapter": "驱虫药",
+   "section": "槟 榔Bīngláng（《名医别录》）",
+   "nature": "苦、辛，温。归胃、大肠经。",
+   "effects": "杀虫，消积，行气，利水，截疟。",
+   "applications": [
+    "绦虫病",
+    "食积气滞",
+    "水肿",
+    "疟疾"
+   ]
+  },
+  {
+   "name": "南瓜子",
+   "raw_name": "南瓜子",
+   "chapter": "驱虫药",
+   "section": "南瓜子Nánguāzǐ（《现代实用中药学》）",
+   "nature": "甘，平。归胃、大肠经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "鹤草芽",
+   "raw_name": "鹤草芽",
+   "chapter": "驱虫药",
+   "section": "鹤草芽Hècǎoyá（《中华医学杂志》）",
+   "nature": "苦、涩，凉。归肝、小肠、大肠经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "雷丸",
+   "raw_name": "雷丸",
+   "chapter": "驱虫药",
+   "section": "雷 丸Léiwán（《神农本草经》）",
+   "nature": "微苦，寒。归胃、大肠经。",
+   "applications": [
+    "绦虫病",
+    "小儿疳积"
+   ],
+   "effects": ""
+  },
+  {
+   "name": "鹤虱",
+   "raw_name": "鹤虱",
+   "chapter": "驱虫药",
+   "section": "鹤 虱Hèshī（《新修本草》）",
+   "nature": "苦、辛，平；有小毒。归脾、胃经。",
+   "applications": [
+    "蛔虫病",
+    "小儿疳积"
+   ],
+   "effects": ""
+  },
+  {
+   "name": "榧子",
+   "raw_name": "榧子",
+   "chapter": "驱虫药",
+   "section": "榧 子Fěizi（《名医别录》）",
+   "nature": "甘，平。归肺、胃、大肠经。",
+   "effects": "杀虫消积，润肺止咳，润燥通便。",
+   "applications": [
+    "钩虫病",
+    "小儿疳积",
+    "肺燥咳嗽",
+    "肠燥便秘"
+   ]
+  },
+  {
+   "name": "芜荑",
+   "raw_name": "芜荑",
+   "chapter": "驱虫药",
+   "section": "芜 荑Wúyí（《神农本草经》）",
+   "nature": "辛、苦，温。归脾、胃经。",
+   "applications": [
+    "虫积腹痛",
+    "小儿疳积"
+   ],
+   "effects": ""
+  },
+  {
+   "name": "小蓟",
+   "raw_name": "小蓟",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "甘、苦，凉。归心、肝经。",
+   "effects": "凉血止血，散瘀解毒消痈。",
+   "applications": [
+    "血热吐血、衄血、尿血、血淋、",
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "大蓟",
+   "raw_name": "大蓟",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "甘、苦，凉。归心、肝经。",
+   "effects": "凉血止血，散瘀解毒消痈。",
+   "applications": [
+    "血热吐血、衄血、尿血、血淋、",
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "地榆",
+   "raw_name": "地榆",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "苦、酸、涩，微寒。归肝、大肠经。",
+   "effects": "凉血止血，解毒敛疮。",
+   "applications": [
+    "血热便血",
+    "水火烫伤"
+   ]
+  },
+  {
+   "name": "槐花",
+   "raw_name": "槐花",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "苦，微寒。归肝、大肠经。",
+   "effects": "凉血止血，清肝泻火。",
+   "applications": [
+    "血热便血"
+   ]
+  },
+  {
+   "name": "侧柏叶",
+   "raw_name": "侧柏叶",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "苦、涩，寒。归肺、肝、脾经。",
+   "effects": "凉血止血，化痰止咳，生发乌发。",
+   "applications": [
+    "吐血",
+    "肺热咳嗽",
+    "血热脱发"
+   ]
+  },
+  {
+   "name": "白茅根",
+   "raw_name": "白茅根",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "甘，寒。归肺、胃、膀胱经。",
+   "effects": "凉血止血，清热利尿。",
+   "applications": [
+    "血热咳血",
+    "热病烦渴",
+    "湿热黄疸"
+   ]
+  },
+  {
+   "name": "苎麻根",
+   "raw_name": "苎麻根",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "甘，寒。归心、肝经。",
+   "effects": "凉血止血，安胎，清热解毒。",
+   "applications": [
+    "血热出血",
+    "热盛胎动不安",
+    "痈肿疮毒"
+   ]
+  },
+  {
+   "name": "羊蹄",
+   "raw_name": "羊蹄",
+   "chapter": "止血药",
+   "section": "凉血止血药",
+   "nature": "苦、涩，寒。归心、肝、大肠经。",
+   "effects": "凉血止血，解毒杀虫，泻下通便。",
+   "applications": [
+    "血热出血",
+    "疥癣",
+    "热结便秘"
+   ]
+  },
+  {
+   "name": "三七",
+   "raw_name": "三七",
+   "chapter": "止血药",
+   "section": "化瘀止血药",
+   "nature": "甘、微苦，温。归肝、胃经。",
+   "effects": "散瘀止血，消肿定痛。",
+   "applications": [
+    "咳血",
+    "血滞胸腹刺痛"
+   ]
+  },
+  {
+   "name": "蒲黄",
+   "raw_name": "蒲黄",
+   "chapter": "止血药",
+   "section": "化瘀止血药",
+   "nature": "甘，平。归肝、心包经。",
+   "effects": "止血，化瘀，利尿通淋。",
+   "applications": [
+    "吐血",
+    "血滞经闭痛经",
+    "血淋涩痛"
+   ]
+  },
+  {
+   "name": "花蕊石",
+   "raw_name": "花蕊石",
+   "chapter": "止血药",
+   "section": "化瘀止血药",
+   "nature": "酸、涩，平。归肝经。",
+   "applications": [
+    "咳血",
+    "跌扑伤痛"
+   ],
+   "effects": ""
+  },
+  {
+   "name": "白及",
+   "raw_name": "白及",
+   "chapter": "止血药",
+   "section": "收敛止血药",
+   "nature": "苦、甘、涩，微寒。归肺、胃、肝经。",
+   "effects": "收敛止血，消肿生肌。",
+   "applications": [
+    "咳血",
+    "疮疡肿毒"
+   ]
+  },
+  {
+   "name": "仙鹤草",
+   "raw_name": "仙鹤草",
+   "chapter": "止血药",
+   "section": "收敛止血药",
+   "nature": "苦、涩，平。归心、肝经。",
+   "effects": "收敛止血，截疟，止痢，解毒，补虚。",
+   "applications": [
+    "咳血",
+    "疟疾寒热",
+    "血痢"
+   ]
+  },
+  {
+   "name": "紫珠叶",
+   "raw_name": "紫珠叶",
+   "chapter": "止血药",
+   "section": "收敛止血药",
+   "nature": "苦、涩，凉。归肝、肺、胃经。",
+   "effects": "凉血收敛止血，散瘀解毒消肿。",
+   "applications": [
+    "衄血"
+   ]
+  },
+  {
+   "name": "棕榈炭",
+   "raw_name": "棕榈炭",
+   "chapter": "止血药",
+   "section": "收敛止血药",
+   "nature": "苦、涩，平。归肝、肺、大肠经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "血余炭",
+   "raw_name": "血余炭",
+   "chapter": "止血药",
+   "section": "收敛止血药",
+   "nature": "苦，平。归肝、胃经。",
+   "effects": "收敛止血，化瘀，利尿。",
+   "applications": [
+    "吐血"
+   ]
+  },
+  {
+   "name": "藕节",
+   "raw_name": "藕节",
+   "chapter": "止血药",
+   "section": "收敛止血药",
+   "nature": "甘、涩，平。归肝、肺、胃经。",
+   "effects": "收敛止血，化瘀。",
+   "applications": []
+  },
+  {
+   "name": "艾叶",
+   "raw_name": "艾叶",
+   "chapter": "止血药",
+   "section": "温经止血药",
+   "nature": "辛、苦，温；有小毒。归肝、脾、肾经。",
+   "effects": "温经止血，散寒止痛，调经，安胎；外用祛湿止痒。",
+   "applications": [
+    "虚寒性吐血",
+    "少腹冷痛"
+   ]
+  },
+  {
+   "name": "灶心土",
+   "raw_name": "灶心土",
+   "chapter": "止血药",
+   "section": "温经止血药",
+   "nature": "辛，温。归脾、胃经。",
+   "effects": "温中止血，止呕，止泻。",
+   "applications": [
+    "虚寒性出血",
+    "胃寒呕吐",
+    "脾虚久泻"
+   ]
+  },
+  {
+   "name": "川芎",
+   "raw_name": "川芎",
+   "chapter": "活血化瘀药",
+   "section": "活血止痛药",
+   "nature": "辛，温。归肝、胆、心包经。",
+   "effects": "活血行气，祛风止痛。",
+   "applications": [
+    "血瘀气滞"
+   ]
+  },
+  {
+   "name": "郁金",
+   "raw_name": "郁金药性论",
+   "chapter": "活血化瘀药",
+   "section": "活血止痛药",
+   "nature": "辛、苦，寒；归肝、胆、心、肺经。",
+   "effects": "活血止痛，行气解郁，清心凉血，利胆退黄。",
+   "applications": [
+    "气滞血瘀",
+    "热病神昏",
+    "血热吐衄",
+    "肝胆湿热"
+   ]
+  },
+  {
+   "name": "姜黄",
+   "raw_name": "姜黄",
+   "chapter": "活血化瘀药",
+   "section": "活血止痛药",
+   "nature": "辛、苦，温。归肝、脾经。",
+   "effects": "活血行气，通经止痛。",
+   "applications": [
+    "气滞血瘀",
+    "风湿肩臂疼痛"
+   ]
+  },
+  {
+   "name": "乳香",
+   "raw_name": "乳香名医别录",
+   "chapter": "活血化瘀药",
+   "section": "活血止痛药",
+   "nature": "辛、苦，温。归心、肝、脾经。",
+   "effects": "活血定痛，消肿生肌。",
+   "applications": [
+    "跌打损伤",
+    "气滞血瘀"
+   ]
+  },
+  {
+   "name": "没药",
+   "raw_name": "没药",
+   "chapter": "活血化瘀药",
+   "section": "活血止痛药",
+   "nature": "辛、苦，平。归心、肝、脾经。",
+   "effects": "散瘀定痛，消肿生肌。",
+   "applications": []
+  },
+  {
+   "name": "降香",
+   "raw_name": "降香",
+   "chapter": "活血化瘀药",
+   "section": "活血止痛药",
+   "nature": "辛，温。归肝、脾经。",
+   "effects": "化瘀止血，理气止痛。",
+   "applications": [
+    "肝郁胁痛",
+    "吐血",
+    "秽浊内阻"
+   ]
+  },
+  {
+   "name": "丹参",
+   "raw_name": "丹参",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "苦，微寒。归心、肝经。",
+   "effects": "活血祛瘀，通经止痛，清心除烦，凉血消痈。",
+   "applications": [
+    "瘀血阻滞之月经不调",
+    "血瘀胸痹心痛",
+    "疮痈肿痛"
+   ]
+  },
+  {
+   "name": "红花",
+   "raw_name": "红花新修本草",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "辛，温。归心、肝经。",
+   "effects": "活血通经，散瘀止痛。",
+   "applications": [
+    "瘀血阻滞之经闭",
+    "瘀滞腹痛",
+    "跌扑损伤",
+    "热郁血瘀"
+   ]
+  },
+  {
+   "name": "桃仁",
+   "raw_name": "桃仁神农本草经",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "苦、甘，平。归心、肝、大肠经。",
+   "effects": "活血祛瘀，润肠通便，止咳平喘。",
+   "applications": [
+    "瘀血阻滞之经闭痛经",
+    "肺痈"
+   ]
+  },
+  {
+   "name": "益母草",
+   "raw_name": "益母草",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "苦、辛，微寒。归肝、心包、膀胱经。",
+   "effects": "活血调经，利尿消肿，清热解毒。",
+   "applications": [
+    "瘀滞月经不调"
+   ]
+  },
+  {
+   "name": "牛膝",
+   "raw_name": "牛膝",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "苦、甘、酸，平。归肝、肾经。",
+   "effects": "逐瘀通经，补肝肾，强筋骨，利尿通淋，引血下行。",
+   "applications": [
+    "瘀血阻滞之经闭",
+    "跌扑伤痛",
+    "腰膝酸痛",
+    "淋证",
+    "气火上逆之吐血衄血、牙痛口疮"
+   ]
+  },
+  {
+   "name": "王不留行",
+   "raw_name": "王不留行",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "苦、甘，温。归肝、肾经。",
+   "effects": "活血补血，调经止痛，舒筋活络。",
+   "applications": [
+    "月经不调",
+    "风湿痹痛"
+   ]
+  },
+  {
+   "name": "月季花",
+   "raw_name": "月季花",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "苦、平。归肝、胃经。",
+   "effects": "活血通经，下乳消肿，利尿通淋。",
+   "applications": [
+    "血瘀经闭",
+    "产后乳汁不下",
+    "淋证涩痛"
+   ]
+  },
+  {
+   "name": "凌霄花",
+   "raw_name": "凌霄花",
+   "chapter": "活血化瘀药",
+   "section": "活血调经药",
+   "nature": "甘、酸，寒。归肝、心包经。",
+   "effects": "活血通经，凉血祛风。",
+   "applications": [
+    "血滞经闭",
+    "风疹发红"
+   ]
+  },
+  {
+   "name": "土鳖虫",
+   "raw_name": "土鳖虫",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "咸，寒；有小毒。归肝经。",
+   "effects": "破血逐瘀，续筋接骨。",
+   "applications": [
+    "跌打损伤",
+    "血瘀经闭"
+   ]
+  },
+  {
+   "name": "马钱子",
+   "raw_name": "马钱子",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "苦，温；有大毒。归肝、脾经。",
+   "effects": "通络止痛，散结消肿。",
+   "applications": [
+    "跌打损伤",
+    "风湿顽痹"
+   ]
+  },
+  {
+   "name": "自然铜",
+   "raw_name": "自然铜",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "辛，平。归肝经。",
+   "effects": "散瘀止痛，续筋接骨。",
+   "applications": []
+  },
+  {
+   "name": "骨碎补",
+   "raw_name": "骨碎补",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "苦，温。归肝、肾经。",
+   "effects": "活血疗伤止痛，补肾强骨；外用消风祛斑。",
+   "applications": [
+    "跌扑闪挫",
+    "肾虚腰痛",
+    "斑秃"
+   ]
+  },
+  {
+   "name": "血竭",
+   "raw_name": "血竭",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "甘、咸，平。归心、肝经。",
+   "effects": "活血定痛，化瘀止血，生肌敛疮。",
+   "applications": [
+    "跌打损伤",
+    "外伤出血",
+    "疮疡不敛"
+   ]
+  },
+  {
+   "name": "儿茶",
+   "raw_name": "儿茶",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "苦、涩，微寒。归心、肺经。",
+   "effects": "活血止痛，止血生肌，收湿敛疮，清肺化痰。",
+   "applications": [
+    "跌扑伤痛",
+    "外伤出血",
+    "疮疡不敛"
+   ]
+  },
+  {
+   "name": "刘寄奴",
+   "raw_name": "刘寄奴",
+   "chapter": "活血化瘀药",
+   "section": "活血疗伤药",
+   "nature": "苦，温。归心、肝、脾经。",
+   "effects": "散瘀止痛，疗伤止血，破血通经，消食化积。",
+   "applications": [
+    "跌打损伤"
+   ]
+  },
+  {
+   "name": "莪术",
+   "raw_name": "莪术",
+   "chapter": "活血化瘀药",
+   "section": "破血消癥药",
+   "nature": "辛、苦，温。归肝、脾经。",
+   "effects": "破血行气，消积止痛。",
+   "applications": [
+    "癥瘕痞块",
+    "食积气滞"
+   ]
+  },
+  {
+   "name": "三棱",
+   "raw_name": "三棱",
+   "chapter": "活血化瘀药",
+   "section": "破血消癥药",
+   "nature": "辛、苦，平。归肝、脾经。",
+   "effects": "破血行气，消积止痛。",
+   "applications": []
+  },
+  {
+   "name": "水蛭",
+   "raw_name": "水蛭神农本草经",
+   "chapter": "活血化瘀药",
+   "section": "破血消癥药",
+   "nature": "咸、苦，平；有小毒。归肝经。",
+   "effects": "破血通经，逐瘀消癥。",
+   "applications": [
+    "血瘀经闭",
+    "中风偏瘫"
+   ]
+  },
+  {
+   "name": "虻虫",
+   "raw_name": "虻虫",
+   "chapter": "活血化瘀药",
+   "section": "破血消癥药",
+   "nature": "苦，微寒；有小毒。归肝经。",
+   "effects": "破血逐瘀，消癥散积。",
+   "applications": [
+    "血瘀经闭",
+    "跌打损伤"
+   ]
+  },
+  {
+   "name": "斑蝥",
+   "raw_name": "斑蝥",
+   "chapter": "活血化瘀药",
+   "section": "破血消癥药",
+   "nature": "辛，热；有大毒。归肝、胃、肾经。",
+   "effects": "破血逐瘀，散结消癥，攻毒蚀疮。",
+   "applications": [
+    "癥瘕",
+    "顽癣"
+   ]
+  },
+  {
+   "name": "半夏",
+   "raw_name": "半夏",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "辛，温；有毒。归脾、胃、肺经。",
+   "effects": "燥湿化痰，降逆止呕，消痞散结。",
+   "applications": [
+    "湿痰寒痰",
+    "胃气上逆"
+   ]
+  },
+  {
+   "name": "天南星",
+   "raw_name": "天南星",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "苦、辛，温；有毒。归肺、肝、脾经。",
+   "effects": "燥湿化痰，祛风止痉，散结消肿。",
+   "applications": [
+    "顽痰咳喘",
+    "风痰眩晕",
+    "痈肿"
+   ]
+  },
+  {
+   "name": "白附子",
+   "raw_name": "白附子",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "辛，温；有毒。归胃、肝经。",
+   "effects": "燥湿化痰，祛风止痉，止痛，解毒散结。",
+   "applications": [
+    "中风痰壅",
+    "痰厥头痛",
+    "瘰疬痰核"
+   ]
+  },
+  {
+   "name": "芥子",
+   "raw_name": "芥子",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "辛，温。归肺经。",
+   "effects": "温肺豁痰，利气散结，通络止痛。",
+   "applications": [
+    "寒痰咳喘",
+    "痰滞经络"
+   ]
+  },
+  {
+   "name": "皂荚",
+   "raw_name": "皂荚",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "辛、咸，温；有小毒。归肺、大肠经。",
+   "effects": "祛痰开窍，散结消肿。",
+   "applications": [
+    "中风口噤"
+   ]
+  },
+  {
+   "name": "白前",
+   "raw_name": "白前",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "辛、苦，微温。归肺经。",
+   "effects": "降气，祛痰，止咳。",
+   "applications": []
+  },
+  {
+   "name": "猫爪草",
+   "raw_name": "猫爪草",
+   "chapter": "化痰止咳平喘药",
+   "section": "温化寒痰药",
+   "nature": "甘、辛，温。归肝、肺经。",
+   "effects": "化痰散结，解毒消肿。",
+   "applications": [
+    "瘰疬痰核",
+    "疔疮肿毒"
+   ]
+  },
+  {
+   "name": "川贝母",
+   "raw_name": "川贝母",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "苦、甘，微寒。归肺、心经。",
+   "effects": "清热润肺，化痰止咳，散结消痈。",
+   "applications": [
+    "肺热燥咳"
+   ]
+  },
+  {
+   "name": "浙贝母",
+   "raw_name": "浙贝母",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "苦，寒。归肺、心经。",
+   "effects": "清热化痰止咳，解毒散结消痈。",
+   "applications": [
+    "风热咳嗽",
+    "瘰疬"
+   ]
+  },
+  {
+   "name": "瓜蒌",
+   "raw_name": "瓜蒌",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "甘、微苦，寒。归肺、胃、大肠经。",
+   "effects": "清热涤痰，宽胸散结，润燥滑肠。",
+   "applications": [
+    "肺热咳嗽"
+   ]
+  },
+  {
+   "name": "竹茹",
+   "raw_name": "竹茹",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "甘，微寒。归肺、胃、心、胆经。",
+   "effects": "清热化痰，除烦，止呕。",
+   "applications": [
+    "痰热咳嗽",
+    "中风痰迷",
+    "胃热呕吐"
+   ]
+  },
+  {
+   "name": "竹沥",
+   "raw_name": "竹沥",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "甘，寒。归心、肺、肝经。",
+   "effects": "清热豁痰，定惊利窍。",
+   "applications": [
+    "痰热咳喘",
+    "中风痰迷"
+   ]
+  },
+  {
+   "name": "天竺黄",
+   "raw_name": "天竺黄",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "甘，寒。归心、肝经。",
+   "effects": "清热豁痰，清心定惊。",
+   "applications": [
+    "热病神昏",
+    "小儿痰热惊痫、抽搐、夜啼"
+   ]
+  },
+  {
+   "name": "前胡",
+   "raw_name": "前胡",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "苦、辛，微寒。归肺经。",
+   "effects": "降气化痰，散风清热。",
+   "applications": [
+    "痰热咳喘",
+    "风热咳嗽痰多"
+   ]
+  },
+  {
+   "name": "桔梗",
+   "raw_name": "桔梗",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "苦、辛，平。归肺经。",
+   "effects": "宣肺，祛痰，利咽，排脓。",
+   "applications": [
+    "咳嗽痰多",
+    "咽痛音哑",
+    "肺痈吐脓"
+   ]
+  },
+  {
+   "name": "胖大海",
+   "raw_name": "胖大海",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "甘，寒。归肺、大肠经。",
+   "effects": "清热润肺，利咽开音，润肠通便。",
+   "applications": [
+    "肺热声哑"
+   ]
+  },
+  {
+   "name": "海藻",
+   "raw_name": "海藻",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "苦、咸，寒。归肝、胃、肾经。",
+   "effects": "消痰软坚散结，利水消肿。",
+   "applications": [
+    "瘿瘤",
+    "痰饮水肿"
+   ]
+  },
+  {
+   "name": "黄药子",
+   "raw_name": "黄药子",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "咸，寒。归肝、胃、肾经。",
+   "effects": "消痰软坚散结，利水消肿。",
+   "applications": [
+    "瘿瘤",
+    "痰饮水肿"
+   ]
+  },
+  {
+   "name": "海蛤壳",
+   "raw_name": "海蛤壳",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "苦、咸，寒。归肺、肾、胃经。",
+   "effects": "清热化痰，软坚散结，制酸止痛；外用收湿敛疮。",
+   "applications": [
+    "痰火咳嗽",
+    "瘰疬",
+    "胃痛吞酸",
+    "湿疹"
+   ]
+  },
+  {
+   "name": "海浮石",
+   "raw_name": "海浮石",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "咸，寒。归肺、肾经。",
+   "effects": "清肺化痰，软坚散结，利尿通淋。",
+   "applications": [
+    "痰热咳喘",
+    "瘰疬",
+    "血淋"
+   ]
+  },
+  {
+   "name": "瓦楞子",
+   "raw_name": "瓦楞子",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "咸，平。归肺、胃、肝经。",
+   "effects": "消痰化瘀，软坚散结，制酸止痛。",
+   "applications": [
+    "顽痰胶结",
+    "瘿瘤",
+    "癥瘕痞块",
+    "胃痛泛酸"
+   ]
+  },
+  {
+   "name": "礞石",
+   "raw_name": "礞石",
+   "chapter": "化痰止咳平喘药",
+   "section": "清化热痰药",
+   "nature": "甘、咸，平。归肺、心、肝经。",
+   "effects": "坠痰下气，平肝镇惊。",
+   "applications": [
+    "顽痰胶结",
+    "癫痫发狂"
+   ]
+  },
+  {
+   "name": "苦杏仁",
+   "raw_name": "苦杏仁",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "苦，微温；有小毒。归肺、大肠经。",
+   "effects": "降气止咳平喘，润肠通便。",
+   "applications": [
+    "咳嗽气喘"
+   ]
+  },
+  {
+   "name": "紫苏子",
+   "raw_name": "紫苏子",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "辛，温。归肺、大肠经。",
+   "effects": "降气化痰，止咳平喘，润肠通便。",
+   "applications": [
+    "痰壅气逆",
+    "肠燥便秘"
+   ]
+  },
+  {
+   "name": "百部",
+   "raw_name": "百部",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "甘、苦，微温。归肺经。",
+   "effects": "润肺下气止咳，杀虫灭虱。",
+   "applications": [
+    "新久咳嗽",
+    "头虱"
+   ]
+  },
+  {
+   "name": "紫菀",
+   "raw_name": "紫菀",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "辛、苦，温。归肺经。",
+   "effects": "润肺下气，化痰止咳。",
+   "applications": []
+  },
+  {
+   "name": "款冬花",
+   "raw_name": "款冬花",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "辛、微苦，温。归肺经。",
+   "effects": "润肺下气，止咳化痰。",
+   "applications": []
+  },
+  {
+   "name": "枇杷叶",
+   "raw_name": "枇杷叶",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "苦，微寒。归肺、胃经。",
+   "effects": "清肺止咳，降逆止呕。",
+   "applications": [
+    "肺热咳嗽",
+    "胃热呕吐"
+   ]
+  },
+  {
+   "name": "桑白皮",
+   "raw_name": "桑白皮",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "甘，寒。归肺经。",
+   "effects": "泻肺平喘，利水消肿。",
+   "applications": [
+    "肺热喘咳",
+    "水肿胀满尿少"
+   ]
+  },
+  {
+   "name": "葶苈子",
+   "raw_name": "葶苈子",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "辛、苦，大寒。归肺、膀胱经。",
+   "effects": "泻肺平喘，行水消肿。",
+   "applications": [
+    "痰涎壅肺",
+    "水肿"
+   ]
+  },
+  {
+   "name": "白果",
+   "raw_name": "白果",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "甘、苦、涩，平；有毒。归肺、肾经。",
+   "effects": "敛肺定喘，收涩止带，缩尿。",
+   "applications": [
+    "喘咳气逆"
+   ]
+  },
+  {
+   "name": "矮地茶",
+   "raw_name": "矮地茶",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "辛、微苦，平。归肺、肝经。",
+   "effects": "化痰止咳，清利湿热，活血化瘀。",
+   "applications": [
+    "新久咳嗽",
+    "湿热黄疸",
+    "瘀阻经闭"
+   ]
+  },
+  {
+   "name": "洋金花",
+   "raw_name": "洋金花",
+   "chapter": "化痰止咳平喘药",
+   "section": "止咳平喘药",
+   "nature": "辛，温；有毒。归肺、肝经。",
+   "effects": "平喘止咳，解痉定痛。",
+   "applications": [
+    "哮喘咳嗽",
+    "小儿慢惊风",
+    "脘腹冷痛",
+    "外科麻醉"
+   ]
+  },
+  {
+   "name": "朱砂",
+   "raw_name": "朱砂",
+   "chapter": "安神药",
+   "section": "重镇安神药",
+   "nature": "甘，微寒；有毒。归心经。",
+   "effects": "清心镇惊，安神，明目，解毒。",
+   "applications": [
+    "心神不宁",
+    "癫痫发狂",
+    "视物昏花"
+   ]
+  },
+  {
+   "name": "磁石",
+   "raw_name": "磁石",
+   "chapter": "安神药",
+   "section": "重镇安神药",
+   "nature": "咸，寒。归心、肝、肾经。",
+   "effects": "镇惊安神，平肝潜阳，聪耳明目，纳气平喘。",
+   "applications": [
+    "心神不宁",
+    "肝阳上亢",
+    "视物昏花",
+    "肾虚气喘"
+   ]
+  },
+  {
+   "name": "龙骨",
+   "raw_name": "龙骨",
+   "chapter": "安神药",
+   "section": "重镇安神药",
+   "nature": "甘、涩，平。归心、肝、肾经。",
+   "effects": "镇惊安神，平肝潜阳，收敛固涩。",
+   "applications": [
+    "心神不宁",
+    "肝阳上亢",
+    "正虚滑脱诸证",
+    "湿疮痒疹"
+   ]
+  },
+  {
+   "name": "琥珀",
+   "raw_name": "琥珀",
+   "chapter": "安神药",
+   "section": "重镇安神药",
+   "nature": "甘，平。归心、肝、膀胱经。",
+   "effects": "镇惊安神，活血散瘀，利尿通淋。",
+   "applications": [
+    "心神不宁",
+    "血滞经闭痛经"
+   ]
+  },
+  {
+   "name": "酸枣仁",
+   "raw_name": "酸枣仁",
+   "chapter": "安神药",
+   "section": "养心安神药",
+   "nature": "甘、酸，平。归肝、胆、心经。",
+   "effects": "养心补肝，宁心安神，敛汗，生津。",
+   "applications": [
+    "虚烦不眠",
+    "体虚多汗",
+    "津伤口渴"
+   ]
+  },
+  {
+   "name": "柏子仁",
+   "raw_name": "柏子仁",
+   "chapter": "安神药",
+   "section": "养心安神药",
+   "nature": "甘，平。归心、肾、大肠经。",
+   "effects": "养心安神，润肠通便，止汗。",
+   "applications": [
+    "阴血不足",
+    "肠燥便秘",
+    "阴虚盗汗"
+   ]
+  },
+  {
+   "name": "灵芝",
+   "raw_name": "灵芝",
+   "chapter": "安神药",
+   "section": "养心安神药",
+   "nature": "甘，平。归心、肺、肝、肾经。",
+   "effects": "补气安神，止咳平喘。",
+   "applications": [
+    "心神不宁",
+    "肺虚咳喘",
+    "虚劳短气"
+   ]
+  },
+  {
+   "name": "首乌藤",
+   "raw_name": "首乌藤",
+   "chapter": "安神药",
+   "section": "养心安神药",
+   "nature": "甘，平。归心、肝经。",
+   "effects": "养血安神，祛风通络。",
+   "applications": [
+    "失眠多梦"
+   ]
+  },
+  {
+   "name": "合欢皮",
+   "raw_name": "合欢皮",
+   "chapter": "安神药",
+   "section": "养心安神药",
+   "nature": "甘，平。归心、肝、肺经。",
+   "effects": "解郁安神，活血消肿。",
+   "applications": [
+    "心神不安"
+   ]
+  },
+  {
+   "name": "远志",
+   "raw_name": "远志",
+   "chapter": "安神药",
+   "section": "养心安神药",
+   "nature": "苦、辛，温。归心、肾、肺经。",
+   "effects": "安神益智，交通心肾，祛痰开窍，消散痈肿。",
+   "applications": [
+    "心肾不交引起的失眠多梦、健忘",
+    "癫痫惊狂",
+    "咳痰不爽",
+    "疮疡肿毒"
+   ]
+  },
+  {
+   "name": "石决明",
+   "raw_name": "石决明",
+   "chapter": "平肝息风药",
+   "section": "平抑肝阳药",
+   "nature": "咸，寒。归肝、心经。",
+   "effects": "平肝潜阳，安神定惊，明目退翳。",
+   "applications": [
+    "肝阳上亢",
+    "心神不宁",
+    "目赤翳障"
+   ]
+  },
+  {
+   "name": "牡蛎",
+   "raw_name": "牡蛎",
+   "chapter": "平肝息风药",
+   "section": "平抑肝阳药",
+   "nature": "咸，微寒。归肝、胆、肾经。",
+   "effects": "潜阳补阴，重镇安神，软坚散结，收敛固涩，制酸止痛。",
+   "applications": [
+    "肝阳上亢",
+    "心神不宁",
+    "瘰疬痰核",
+    "自汗盗汗"
+   ]
+  },
+  {
+   "name": "紫贝齿",
+   "raw_name": "紫贝齿",
+   "chapter": "平肝息风药",
+   "section": "平抑肝阳药",
+   "nature": "咸，平。归肝经。",
+   "effects": "平肝潜阳，镇惊安神，清肝明目。",
+   "applications": [
+    "肝阳上亢"
+   ]
+  },
+  {
+   "name": "代赭石",
+   "raw_name": "代赭石",
+   "chapter": "平肝息风药",
+   "section": "平抑肝阳药",
+   "nature": "苦，寒。归肝、心、肺、胃经。",
+   "effects": "平肝潜阳，重镇降逆，凉血止血。",
+   "applications": [
+    "肝阳上亢"
+   ]
+  },
+  {
+   "name": "刺蒺藜",
+   "raw_name": "刺蒺藜",
+   "chapter": "平肝息风药",
+   "section": "平抑肝阳药",
+   "nature": "辛、苦，微温；有小毒。归肝经。",
+   "effects": "平肝解郁，活血祛风，明目，止痒。",
+   "applications": [
+    "肝阳上亢",
+    "肝郁气滞",
+    "风热上攻",
+    "风疹瘙痒"
+   ]
+  },
+  {
+   "name": "罗布麻叶",
+   "raw_name": "罗布麻叶",
+   "chapter": "平肝息风药",
+   "section": "平抑肝阳药",
+   "nature": "甘、苦，凉。归肝经。",
+   "effects": "平肝安神，清热利水。",
+   "applications": [
+    "肝阳眩晕",
+    "浮肿尿少"
+   ]
+  },
+  {
+   "name": "牛黄",
+   "raw_name": "牛黄",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "苦，凉。归心、肝经。",
+   "effects": "凉肝息风，清心豁痰，开窍醒神，清热解毒。",
+   "applications": [
+    "温热病及小儿急惊风",
+    "热病神昏",
+    "咽喉肿痛"
+   ]
+  },
+  {
+   "name": "珍珠",
+   "raw_name": "珍珠",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "甘、咸，寒。归心、肝经。",
+   "effects": "安神定惊，明目消翳，解毒生肌，润肤祛斑。",
+   "applications": [
+    "惊悸失眠",
+    "惊风癫痫"
+   ]
+  },
+  {
+   "name": "天麻",
+   "raw_name": "天麻",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "甘，平。归肝经。",
+   "effects": "息风止痉，平抑肝阳，祛风通络。",
+   "applications": [
+    "小儿惊风",
+    "肝阳上亢",
+    "手足不遂"
+   ]
+  },
+  {
+   "name": "地龙",
+   "raw_name": "地龙",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "咸，寒。归肝、脾、膀胱经。",
+   "effects": "清热定惊，通络，平喘，利尿。",
+   "applications": [
+    "高热神昏",
+    "关节痹痛",
+    "肺热喘咳",
+    "湿热水肿"
+   ]
+  },
+  {
+   "name": "全蝎",
+   "raw_name": "全蝎",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "辛，平；有毒。归肝经。",
+   "effects": "息风镇痉，通络止痛，攻毒散结。",
+   "applications": [
+    "肝风内动",
+    "风湿顽痹",
+    "疮疡"
+   ]
+  },
+  {
+   "name": "蜈蚣",
+   "raw_name": "蜈蚣",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "辛，温；有毒。归肝经。",
+   "effects": "息风镇痉，通络止痛，攻毒散结。",
+   "applications": [
+    "肝风内动",
+    "风湿顽痹"
+   ]
+  },
+  {
+   "name": "僵蚕",
+   "raw_name": "僵蚕",
+   "chapter": "平肝息风药",
+   "section": "息风止痉药",
+   "nature": "咸、辛，平。归肝、肺、胃经。",
+   "effects": "息风止痉，祛风止痛，化痰散结。",
+   "applications": [
+    "肝风夹痰",
+    "中风口眼㖞斜",
+    "风热头痛",
+    "瘰疬痰核"
+   ]
+  },
+  {
+   "name": "冰片",
+   "raw_name": "冰片",
+   "chapter": "开窍药",
+   "section": "冰 片Bīngpiàn（《新修本草》）",
+   "nature": "辛、苦，微寒。归心、脾，肺经。",
+   "effects": "开窍醒神，清热止痛。",
+   "applications": [
+    "热病神昏",
+    "胸痹心痛",
+    "目赤肿痛"
+   ]
+  },
+  {
+   "name": "苏合香",
+   "raw_name": "苏合香",
+   "chapter": "开窍药",
+   "section": "苏合香Sūhéxiāng（《名医别录》）",
+   "nature": "辛，温。归心、脾经。",
+   "effects": "开窍醒神，辟秽，止痛。",
+   "applications": [
+    "中风痰厥",
+    "胸痹心痛"
+   ]
+  },
+  {
+   "name": "石菖蒲",
+   "raw_name": "石菖蒲",
+   "chapter": "开窍药",
+   "section": "石菖蒲Shíchāngpú（《神农本草经》）",
+   "nature": "辛、苦，温。归心、胃经。",
+   "effects": "开窍豁痰，醒神益智，化湿和胃。",
+   "applications": [
+    "痰蒙清窍",
+    "健忘失眠",
+    "湿阻中焦"
+   ]
+  },
+  {
+   "name": "人参",
+   "raw_name": "人参",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、微苦，微温。归脾、肺、心、肾经。",
+   "effects": "大补元气，复脉固脱，补脾益肺，生津养血，安神益智。",
+   "applications": [
+    "气虚欲脱",
+    "脾虚食少"
+   ]
+  },
+  {
+   "name": "西洋参",
+   "raw_name": "西洋参",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、微苦，凉。归心、肺、肾经。",
+   "effects": "补气养阴，清热生津。",
+   "applications": []
+  },
+  {
+   "name": "党参",
+   "raw_name": "党参",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，平。归脾、肺经。",
+   "effects": "补脾益肺，养血生津。",
+   "applications": [
+    "脾肺气虚",
+    "气血不足",
+    "气津两伤"
+   ]
+  },
+  {
+   "name": "黄芪",
+   "raw_name": "黄芪",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，微温。归脾、肺经。",
+   "effects": "补气升阳，益卫固表，利水消肿，生津养血，行滞通痹，托毒排脓，敛疮生肌。",
+   "applications": [
+    "气虚乏力",
+    "肺气虚弱",
+    "表虚自汗",
+    "内热消渴",
+    "血虚萎黄"
+   ]
+  },
+  {
+   "name": "白术",
+   "raw_name": "白术",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、苦，温。归脾、胃经。",
+   "effects": "补气健脾，燥湿利水，止汗，安胎。",
+   "applications": [
+    "脾气虚弱"
+   ]
+  },
+  {
+   "name": "山药",
+   "raw_name": "山药",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，平。归脾、肺、肾经。",
+   "effects": "益气养阴，补脾肺肾，涩精止带。",
+   "applications": [
+    "脾虚食少",
+    "肺虚喘咳",
+    "肾虚遗精",
+    "虚热消渴"
+   ]
+  },
+  {
+   "name": "白扁豆",
+   "raw_name": "白扁豆",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，微温。归脾、胃经。",
+   "effects": "健脾化湿，和中消暑。",
+   "applications": [
+    "脾胃虚弱",
+    "暑湿吐泻"
+   ]
+  },
+  {
+   "name": "甘草",
+   "raw_name": "甘草",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，平。归心、肺、脾、胃经。",
+   "effects": "补脾益气，清热解毒，祛痰止咳，缓急止痛，调和诸药。",
+   "applications": [
+    "脾胃虚弱"
+   ]
+  },
+  {
+   "name": "大枣",
+   "raw_name": "大枣",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，温。归脾、胃、心经。",
+   "effects": "补中益气，养血安神。",
+   "applications": [
+    "脾虚食少",
+    "妇人脏躁"
+   ]
+  },
+  {
+   "name": "刺五加",
+   "raw_name": "刺五加",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、微苦，温。归脾、肺、肾、心经。",
+   "effects": "益气健脾，补肾安神。",
+   "applications": []
+  },
+  {
+   "name": "红景天",
+   "raw_name": "红景天",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、苦，寒。归脾、肺经。",
+   "effects": "益气健脾，化痰止咳，清热解毒。",
+   "applications": [
+    "脾虚证",
+    "肺虚咳嗽"
+   ]
+  },
+  {
+   "name": "沙棘",
+   "raw_name": "沙棘",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、苦，平。归肺、脾、心经。",
+   "effects": "益气活血，通脉平喘。",
+   "applications": [
+    "气虚血瘀",
+    "脾肺气虚"
+   ]
+  },
+  {
+   "name": "饴糖",
+   "raw_name": "饴糖",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘、酸、涩，温。归脾、胃、肺、心经。",
+   "effects": "健脾消食，止咳祛痰，活血散瘀。",
+   "applications": [
+    "脾虚食少",
+    "咳嗽痰多",
+    "瘀血经闭"
+   ]
+  },
+  {
+   "name": "蜂蜜",
+   "raw_name": "蜂蜜",
+   "chapter": "补虚药",
+   "section": "补气药",
+   "nature": "甘，平。归肺、脾、大肠经。",
+   "effects": "补中，润燥，止痛，解毒；外用生肌敛疮。",
+   "applications": [
+    "脾气虚弱",
+    "肺燥干咳",
+    "肠燥便秘",
+    "解乌头类药毒",
+    "疮疡不敛"
+   ]
+  },
+  {
+   "name": "鹿茸",
+   "raw_name": "鹿茸",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘、咸，温。归肾、肝经。",
+   "effects": "补肾壮阳，益精血，强筋骨，调冲任，托疮毒。",
+   "applications": [
+    "肾阳不足"
+   ]
+  },
+  {
+   "name": "巴戟天",
+   "raw_name": "巴戟天",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "辛、甘，温。归肝、肾经。",
+   "effects": "补肾壮阳，强筋骨，祛风湿。",
+   "applications": [
+    "肾阳虚衰",
+    "风寒湿痹"
+   ]
+  },
+  {
+   "name": "仙茅",
+   "raw_name": "仙茅",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘、辛，微温。归肾、肝经。",
+   "effects": "补肾阳，强筋骨，祛风湿。",
+   "applications": [
+    "肾阳不足",
+    "风湿痹痛"
+   ]
+  },
+  {
+   "name": "胡芦巴",
+   "raw_name": "胡芦巴",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "苦，温。归肾经。",
+   "effects": "温肾助阳，祛寒止痛。",
+   "applications": [
+    "肾阳不足",
+    "小腹冷痛",
+    "寒湿脚气"
+   ]
+  },
+  {
+   "name": "杜仲",
+   "raw_name": "杜仲",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘，温。归肝、肾经。",
+   "effects": "补肝肾，强筋骨，安胎。",
+   "applications": [
+    "肝肾不足",
+    "肝肾亏虚"
+   ]
+  },
+  {
+   "name": "续断",
+   "raw_name": "续断",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "苦、辛，微温。归肝、肾经。",
+   "effects": "补肝肾，强筋骨，续折伤，止崩漏。",
+   "applications": [
+    "肝肾不足",
+    "跌扑损伤"
+   ]
+  },
+  {
+   "name": "肉苁蓉",
+   "raw_name": "肉苁蓉",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘、咸，温。归肾、大肠经。",
+   "effects": "补肾阳，益精血，润肠通便。",
+   "applications": [
+    "肾阳不足",
+    "肠燥便秘"
+   ]
+  },
+  {
+   "name": "锁阳",
+   "raw_name": "锁阳",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "辛、苦，温。归肾、脾经。",
+   "effects": "补肾壮阳，固精缩尿，纳气平喘，温脾止泻；外用消风祛斑。",
+   "applications": [
+    "肾阳不足",
+    "肾虚遗精滑精",
+    "肾虚作喘",
+    "脾肾阳虚",
+    "白癜风"
+   ]
+  },
+  {
+   "name": "益智仁",
+   "raw_name": "益智仁",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "辛，温。归脾、肾经。",
+   "effects": "暖肾固精缩尿，温脾止泻摄唾。",
+   "applications": [
+    "肾虚遗尿",
+    "脾寒泄泻"
+   ]
+  },
+  {
+   "name": "菟丝子",
+   "raw_name": "菟丝子",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "辛、甘，平。归肝、肾、脾经。",
+   "effects": "补益肝肾，固精缩尿，安胎，明目，止泻；外用消风祛斑。",
+   "applications": [
+    "肝肾不足"
+   ]
+  },
+  {
+   "name": "沙苑子",
+   "raw_name": "沙苑子",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘，温。归肝、肾经。",
+   "effects": "补肾助阳，固精缩尿，养肝明目。",
+   "applications": [
+    "肾虚腰痛",
+    "肝肾不足"
+   ]
+  },
+  {
+   "name": "蛤蚧",
+   "raw_name": "蛤蚧",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "咸，平。归肺、肾经。",
+   "effects": "补肺益肾，纳气定喘，助阳益精。",
+   "applications": []
+  },
+  {
+   "name": "核桃仁",
+   "raw_name": "核桃仁",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘，温。归肾、肺、大肠经。",
+   "effects": "补肾，温肺，润肠。",
+   "applications": []
+  },
+  {
+   "name": "冬虫夏草",
+   "raw_name": "冬虫夏草",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘，平。归肺、肾经。",
+   "effects": "补肾益肺，止血化痰。",
+   "applications": [
+    "肾虚精亏"
+   ]
+  },
+  {
+   "name": "阳起石",
+   "raw_name": "阳起石",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "辛、甘，温。归肝、肾经。",
+   "effects": "温补肝肾，壮阳固精。",
+   "applications": [
+    "肝肾亏虚",
+    "阳痿遗精"
+   ]
+  },
+  {
+   "name": "紫石英",
+   "raw_name": "紫石英",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘，温。归肾、心、肺经。",
+   "effects": "温肾暖宫，镇心安神，温肺平喘。",
+   "applications": [
+    "肾阳亏虚",
+    "惊悸不安",
+    "虚寒咳喘"
+   ]
+  },
+  {
+   "name": "海马",
+   "raw_name": "海马",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘、咸，温。归肝、肾经。",
+   "effects": "温肾壮阳，散结消肿。",
+   "applications": [
+    "肾虚阳痿",
+    "肾虚作喘",
+    "癥瘕积聚",
+    "痈肿疔疮"
+   ]
+  },
+  {
+   "name": "哈蟆油",
+   "raw_name": "哈蟆油",
+   "chapter": "补虚药",
+   "section": "补阳药",
+   "nature": "甘、咸，平。归肺、肾经。",
+   "effects": "补肾益精，养阴润肺。",
+   "applications": [
+    "病后体虚",
+    "痨嗽咳血"
+   ]
+  },
+  {
+   "name": "当归",
+   "raw_name": "当归",
+   "chapter": "补虚药",
+   "section": "补血药",
+   "nature": "甘、辛，温。归肝、心、脾经。",
+   "effects": "补血活血，调经止痛，润肠通便。",
+   "applications": [
+    "血虚萎黄",
+    "血虚、血瘀之月经不调"
+   ]
+  },
+  {
+   "name": "熟地黄",
+   "raw_name": "熟地黄",
+   "chapter": "补虚药",
+   "section": "补血药",
+   "nature": "甘，微温。归肝、肾经。",
+   "effects": "补血滋阴，益精填髓。",
+   "applications": [
+    "血虚萎黄",
+    "肝肾阴虚",
+    "肝肾不足"
+   ]
+  },
+  {
+   "name": "白芍",
+   "raw_name": "白芍",
+   "chapter": "补虚药",
+   "section": "补血药",
+   "nature": "苦、酸，微寒。归肝、脾经。",
+   "effects": "养血调经，敛阴止汗，柔肝止痛，平抑肝阳。",
+   "applications": [
+    "血虚萎黄",
+    "自汗",
+    "胁肋脘腹疼痛",
+    "肝阳上亢"
+   ]
+  },
+  {
+   "name": "阿胶",
+   "raw_name": "阿胶",
+   "chapter": "补虚药",
+   "section": "补血药",
+   "nature": "甘，平。归肺、肝、肾经。",
+   "effects": "补血，止血，滋阴润燥。",
+   "applications": [
+    "血虚萎黄",
+    "吐血尿血"
+   ]
+  },
+  {
+   "name": "何首乌",
+   "raw_name": "何首乌",
+   "chapter": "补虚药",
+   "section": "补血药",
+   "nature": "苦、甘、涩，微温。归肝、心、肾经。",
+   "effects": "制何首乌：补肝肾，益精血，乌须发，强筋骨，化浊降脂。生何首乌：解毒，消痈，截疟，润肠通便。",
+   "applications": [
+    "血虚萎黄",
+    "高脂血症",
+    "疮痈",
+    "久疟体虚",
+    "肠燥便秘"
+   ]
+  },
+  {
+   "name": "龙眼肉",
+   "raw_name": "龙眼肉",
+   "chapter": "补虚药",
+   "section": "补血药",
+   "nature": "甘，温。归心、脾经。",
+   "effects": "补益心脾，养血安神。",
+   "applications": []
+  },
+  {
+   "name": "北沙参",
+   "raw_name": "北沙参",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘、微苦，微寒。归肺、胃经。",
+   "effects": "养阴清肺，益胃生津。",
+   "applications": [
+    "肺热燥咳",
+    "胃阴不足"
+   ]
+  },
+  {
+   "name": "百合",
+   "raw_name": "百合",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘，微寒。归肺、胃经。",
+   "effects": "养阴清肺，益胃生津，化痰，益气。",
+   "applications": [
+    "肺热燥咳",
+    "胃阴不足"
+   ]
+  },
+  {
+   "name": "麦冬",
+   "raw_name": "麦冬",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘、微苦，微寒。归心、肺、胃经。",
+   "effects": "养阴润肺，益胃生津，清心除烦。",
+   "applications": [
+    "肺燥干咳",
+    "胃阴不足",
+    "心阴虚及温病热扰心营"
+   ]
+  },
+  {
+   "name": "天冬",
+   "raw_name": "天冬",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘、苦，寒。归肺、肾经。",
+   "effects": "养阴润燥，清肺生津。",
+   "applications": [
+    "肺燥干咳",
+    "肾阴亏虚"
+   ]
+  },
+  {
+   "name": "石斛",
+   "raw_name": "石斛",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘，微寒。归胃、肾经。",
+   "effects": "益胃生津，滋阴清热。",
+   "applications": [
+    "热病津伤",
+    "肾阴亏虚、目暗不明、筋骨痿软"
+   ]
+  },
+  {
+   "name": "玉竹",
+   "raw_name": "玉竹",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘，微寒。归肺、胃经。",
+   "effects": "养阴润燥，生津止渴。",
+   "applications": [
+    "肺阴不足",
+    "胃阴不足"
+   ]
+  },
+  {
+   "name": "黄精",
+   "raw_name": "黄精",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘，平。归脾、肺、肾经。",
+   "effects": "补气养阴，健脾，润肺，益肾。",
+   "applications": []
+  },
+  {
+   "name": "枸杞子",
+   "raw_name": "枸杞子",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘，平。归肝、肾经。",
+   "effects": "滋补肝肾，益精明目。",
+   "applications": []
+  },
+  {
+   "name": "墨旱莲",
+   "raw_name": "墨旱莲",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘、酸，寒。归肾、肝经。",
+   "effects": "滋补肝肾，凉血止血。",
+   "applications": [
+    "肝肾阴虚",
+    "阴虚血热吐血、衄血、尿血、血"
+   ]
+  },
+  {
+   "name": "桑椹",
+   "raw_name": "桑椹",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘、苦，凉。归肝、肾经。",
+   "effects": "滋补肝肾，明目乌发。",
+   "applications": []
+  },
+  {
+   "name": "黑芝麻",
+   "raw_name": "黑芝麻",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "甘、酸，寒。归心、肝、肾经。",
+   "effects": "滋阴补血，生津润燥。",
+   "applications": [
+    "肝肾阴虚",
+    "津伤口渴"
+   ]
+  },
+  {
+   "name": "龟甲",
+   "raw_name": "龟甲",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "咸、甘，微寒。归肝、肾、心经。",
+   "effects": "滋阴潜阳，益肾强骨，养血补心，固经止崩。",
+   "applications": [
+    "阴虚潮热、骨蒸盗汗",
+    "肾虚筋骨痿软",
+    "阴血亏虚",
+    "阴虚血热"
+   ]
+  },
+  {
+   "name": "鳖甲",
+   "raw_name": "鳖甲",
+   "chapter": "补虚药",
+   "section": "补阴药",
+   "nature": "咸，微寒。归肝、肾经。",
+   "effects": "滋阴潜阳，退热除蒸，软坚散结。",
+   "applications": [
+    "阴虚发热、骨蒸劳热",
+    "经闭"
+   ]
+  },
+  {
+   "name": "麻黄根",
+   "raw_name": "麻黄根",
+   "chapter": "收涩药",
+   "section": "固表止汗药",
+   "nature": "甘、涩，平。归心、肺经。",
+   "applications": [],
+   "effects": ""
+  },
+  {
+   "name": "浮小麦",
+   "raw_name": "浮小麦",
+   "chapter": "收涩药",
+   "section": "固表止汗药",
+   "nature": "甘，凉。归心经。",
+   "effects": "固表止汗，益气，除热。",
+   "applications": [
+    "自汗",
+    "阴虚发热"
+   ]
+  },
+  {
+   "name": "糯稻根",
+   "raw_name": "糯稻根",
+   "chapter": "收涩药",
+   "section": "固表止汗药",
+   "nature": "甘，平。归肺、胃、肾经。",
+   "effects": "固表止汗，益胃生津，退虚热。",
+   "applications": [
+    "自汗",
+    "虚热不退"
+   ]
+  },
+  {
+   "name": "五味子",
+   "raw_name": "五味子",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "酸、甘，温。归肺、心、肾经。",
+   "effects": "收敛固涩，益气生津，补肾宁心。",
+   "applications": [
+    "久咳虚喘",
+    "梦遗滑精"
+   ]
+  },
+  {
+   "name": "乌梅",
+   "raw_name": "乌梅",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "酸、涩，平。归肝、脾、肺、大肠经。",
+   "effects": "敛肺，涩肠，生津，安蛔。",
+   "applications": [
+    "肺虚久咳",
+    "久泻久痢",
+    "虚热消渴",
+    "蛔厥呕吐腹痛"
+   ]
+  },
+  {
+   "name": "五倍子",
+   "raw_name": "五倍子",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "酸、涩，寒。归肺、大肠、肾经。",
+   "effects": "敛肺降火，涩肠止泻，敛汗，固精止遗，止血，收湿敛疮。",
+   "applications": [
+    "肺虚久咳",
+    "久泻久痢",
+    "自汗",
+    "遗精",
+    "崩漏"
+   ]
+  },
+  {
+   "name": "罂粟壳",
+   "raw_name": "罂粟壳",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "酸、涩，平；有毒。归肺、大肠、肾经。",
+   "effects": "敛肺，涩肠，止痛。",
+   "applications": [
+    "肺虚久咳",
+    "久泻久痢",
+    "脘腹疼痛"
+   ]
+  },
+  {
+   "name": "诃子",
+   "raw_name": "诃子",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "苦、酸、涩，平。归肺、大肠经。",
+   "effects": "涩肠止泻，敛肺止咳，降火利咽。",
+   "applications": [
+    "久泻久痢",
+    "肺虚喘咳"
+   ]
+  },
+  {
+   "name": "石榴皮",
+   "raw_name": "石榴皮",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "酸、涩，温。归大肠经。",
+   "effects": "涩肠止泻，止血，驱虫。",
+   "applications": [
+    "久泻",
+    "便血",
+    "虫积腹痛"
+   ]
+  },
+  {
+   "name": "肉豆蔻",
+   "raw_name": "肉豆蔻",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "辛，温。归脾、胃、大肠经。",
+   "effects": "温中行气，涩肠止泻。",
+   "applications": [
+    "脾胃虚寒",
+    "胃寒气滞"
+   ]
+  },
+  {
+   "name": "赤石脂",
+   "raw_name": "赤石脂",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "甘、酸、涩，温。归大肠、胃经。",
+   "effects": "涩肠止泻，收敛止血，生肌敛疮。",
+   "applications": [
+    "久泻久痢",
+    "大便出血",
+    "疮疡久溃不敛"
+   ]
+  },
+  {
+   "name": "禹余粮",
+   "raw_name": "禹余粮",
+   "chapter": "收涩药",
+   "section": "敛肺涩肠药",
+   "nature": "甘、涩，微寒。归胃、大肠经。",
+   "effects": "涩肠止泻，收敛止血。",
+   "applications": [
+    "久泻",
+    "便血",
+    "带下清稀"
+   ]
+  },
+  {
+   "name": "山茱萸",
+   "raw_name": "山茱萸",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "酸、涩，微温。归肝、肾经。",
+   "effects": "补益肝肾，收涩固脱。",
+   "applications": [
+    "肝肾亏虚",
+    "遗精滑精"
+   ]
+  },
+  {
+   "name": "桑螵蛸",
+   "raw_name": "桑螵蛸",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "甘、咸，平。归肝、肾经。",
+   "effects": "固精缩尿，补肾助阳。",
+   "applications": [
+    "肾虚不固",
+    "肾虚阳痿"
+   ]
+  },
+  {
+   "name": "海螵蛸",
+   "raw_name": "海螵蛸",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "咸、涩，温。归脾、肾经。",
+   "effects": "收敛止血，涩精止带，制酸止痛，收湿敛疮。",
+   "applications": [
+    "吐血衄血"
+   ]
+  },
+  {
+   "name": "金樱子",
+   "raw_name": "金樱子",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "酸、甘、涩，平。归肾、膀胱、大肠经。",
+   "effects": "固精缩尿，固崩止带，涩肠止泻。",
+   "applications": []
+  },
+  {
+   "name": "莲子",
+   "raw_name": "莲子",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "甘、涩，平。归脾、肾、心经。",
+   "effects": "补脾止泻，止带，益肾涩精，养心安神。",
+   "applications": [
+    "脾虚泄泻"
+   ]
+  },
+  {
+   "name": "芡实",
+   "raw_name": "芡实",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "甘、涩，平。归脾、肾经。",
+   "effects": "益肾固精，补脾止泻，除湿止带。",
+   "applications": [
+    "肾虚遗精滑精",
+    "脾虚久泻",
+    "白浊"
+   ]
+  },
+  {
+   "name": "刺猬皮",
+   "raw_name": "刺猬皮",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "苦、涩，平。归肾、胃、大肠经。",
+   "effects": "固精缩尿，收敛止血，化瘀止痛。",
+   "applications": [
+    "遗精滑精",
+    "便血",
+    "胃痛"
+   ]
+  },
+  {
+   "name": "椿皮",
+   "raw_name": "椿皮",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "苦、涩，寒。归大肠、胃、肝经。",
+   "effects": "清热燥湿，收涩止带，止泻，止血。",
+   "applications": [
+    "赤白带下",
+    "久泻久痢",
+    "崩漏经多"
+   ]
+  },
+  {
+   "name": "鸡冠花",
+   "raw_name": "鸡冠花",
+   "chapter": "收涩药",
+   "section": "固精缩尿止带药",
+   "nature": "甘、涩，凉。归肝、大肠经。",
+   "effects": "收敛止血，止带，止痢。",
+   "applications": [
+    "吐血",
+    "赤白带下",
+    "久痢不止"
+   ]
+  },
+  {
+   "name": "常山",
+   "raw_name": "常山",
+   "chapter": "涌吐药",
+   "section": "常 山Chángshān（《神农本草经》）",
+   "nature": "苦、辛，寒；有毒。归肺、肝、心经。",
+   "effects": "涌吐痰涎，截疟。",
+   "applications": [
+    "痰饮停聚",
+    "疟疾"
+   ]
+  },
+  {
+   "name": "甜瓜蒂",
+   "raw_name": "甜瓜蒂",
+   "chapter": "涌吐药",
+   "section": "甜瓜蒂Tiánguādì（《神农本草经》）",
+   "nature": "苦，寒；有毒。归胃、胆经。",
+   "effects": "涌吐痰食，祛湿退黄。",
+   "applications": [
+    "风痰、宿食停滞",
+    "湿热黄疸"
+   ]
+  },
+  {
+   "name": "胆矾",
+   "raw_name": "胆矾",
+   "chapter": "涌吐药",
+   "section": "胆 矾Dǎnfán（《神农本草经》）",
+   "nature": "酸、辛，寒；有毒。归肝、胆经。",
+   "effects": "涌吐痰涎，解毒收湿，祛腐蚀疮。",
+   "applications": [
+    "风痰壅塞",
+    "风眼赤烂",
+    "胬肉"
+   ]
+  },
+  {
+   "name": "藜芦",
+   "raw_name": "藜芦",
+   "chapter": "涌吐药",
+   "section": "藜 芦Lílú（《神农本草经》）",
+   "nature": "苦、辛，寒；有毒。归肺、肝、胃经。",
+   "effects": "涌吐风痰，杀虫。",
+   "applications": [
+    "中风、癫痫、喉痹、误食毒物",
+    "疥癣"
+   ]
+  },
+  {
+   "name": "雄黄",
+   "raw_name": "雄黄",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "辛，温；有毒。归肝、大肠经。",
+   "effects": "解毒杀虫，燥湿祛痰，截疟。",
+   "applications": [
+    "痈肿疔疮",
+    "虫积腹痛"
+   ]
+  },
+  {
+   "name": "硫黄",
+   "raw_name": "硫黄",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "酸，温；有毒。归肾、大肠经。",
+   "effects": "外用解毒疗疮、杀虫止痒；内服补火助阳通便。",
+   "applications": [
+    "疥癣",
+    "阳痿足冷"
+   ]
+  },
+  {
+   "name": "白矾",
+   "raw_name": "白矾",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "酸、涩，寒。归肺、脾、肝、大肠经。",
+   "effects": "外用解毒杀虫，燥湿止痒；内服止血止泻，祛除风痰。",
+   "applications": [
+    "湿疹",
+    "便血、衄血、崩漏",
+    "久泻久痢",
+    "癫痫发狂"
+   ]
+  },
+  {
+   "name": "蛇床子",
+   "raw_name": "蛇床子",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "辛、苦，温；有小毒。归肾经。",
+   "effects": "燥湿祛风，杀虫止痒，温肾壮阳。",
+   "applications": [
+    "阴痒",
+    "寒湿带下",
+    "肾虚阳痿"
+   ]
+  },
+  {
+   "name": "土荆皮",
+   "raw_name": "土荆皮",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "辛，温；有毒。归肺、脾经。",
+   "effects": "杀虫，疗癣，止痒。",
+   "applications": [
+    "体癣",
+    "疥疮"
+   ]
+  },
+  {
+   "name": "樟脑",
+   "raw_name": "樟脑",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "辛，热；有毒。归心、脾经。",
+   "effects": "除湿杀虫，温散止痛，开窍辟秽。",
+   "applications": [
+    "疥癣瘙痒",
+    "跌打伤痛",
+    "痧胀腹痛"
+   ]
+  },
+  {
+   "name": "蟾酥",
+   "raw_name": "蟾酥",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "辛，温；有毒。归心经。",
+   "effects": "解毒，止痛，开窍醒神。",
+   "applications": [
+    "痈疽疔疮",
+    "中暑神昏"
+   ]
+  },
+  {
+   "name": "大蒜",
+   "raw_name": "大蒜",
+   "chapter": "攻毒杀虫止痒药",
+   "section": "雄 黄Xiónghuáng（《神农本草经》）",
+   "nature": "辛，温。归脾、胃、肺经。",
+   "effects": "解毒消肿，杀虫，止痢。",
+   "applications": [
+    "痈肿疮疡"
+   ]
+  },
+  {
+   "name": "炉甘石",
+   "raw_name": "炉甘石",
+   "chapter": "拔毒化腐生肌药",
+   "section": "炉甘石Lúgānshí（《本草品汇精要》）",
+   "nature": "甘，平。归肝、脾经。",
+   "effects": "解毒明目退翳，收湿止痒敛疮。",
+   "applications": [
+    "目赤肿痛",
+    "溃疡不敛"
+   ]
+  },
+  {
+   "name": "硼砂",
+   "raw_name": "硼砂",
+   "chapter": "拔毒化腐生肌药",
+   "section": "硼 砂Péngshā（《日华子本草》）",
+   "nature": "甘、咸，凉。归肺、胃经。",
+   "effects": "外用清热解毒，内服清肺化痰。",
+   "applications": [
+    "咽喉肿痛",
+    "痰热咳嗽"
+   ]
+  }
+ ]
+}

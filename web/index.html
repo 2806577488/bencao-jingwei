@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="本草经纬：把中药的性味归经、功效、病机、引经与配伍关系放进本地 SQLite，用三焦、脏腑、经脉与药性组合检索。离线优先，数据留在本机。">
+  <meta name="theme-color" content="#173F35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="本草经纬">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>本草经纬 · 中医方药知识库</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; background: #0f2f27; }
+    #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 65% 20%, #235545, #0d2a23 70%); color: #fbf6ea; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; z-index: 1; }
+    #boot .seal { width: 64px; height: 64px; border-radius: 15px; background: #b25038; box-shadow: 0 8px 26px rgba(178, 80, 56, .35); display: grid; place-items: center; font-family: "SimSun", "Songti SC", serif; font-size: 36px; font-weight: 700; margin: 0 auto 20px; border: 2px solid rgba(255, 248, 235, .6); box-sizing: border-box; }
+    #boot .title { font-family: "SimSun", "Songti SC", serif; font-size: 32px; letter-spacing: 4px; text-align: center; }
+    #boot .sub { margin-top: 10px; color: rgba(251, 246, 234, .55); font-size: 13px; letter-spacing: 2px; text-align: center; }
+    #boot .bar { width: 180px; height: 2px; margin: 26px auto 0; background: rgba(251, 246, 234, .12); overflow: hidden; border-radius: 2px; }
+    #boot .bar::after { content: ""; display: block; width: 45%; height: 100%; background: #d6b476; animation: slide 1.2s ease-in-out infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(240%); } }
+  </style>
+</head>
+<body>
+  <div id="boot">
+    <div>
+      <div class="seal">本</div>
+      <div class="title">本草经纬</div>
+      <div class="sub">性味归经 · 组合检索 · 方药知识库</div>
+      <div class="bar"></div>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var boot = document.getElementById('boot');
+      if (boot) { boot.style.transition = 'opacity .35s'; boot.style.opacity = '0'; setTimeout(function () { boot.remove(); }, 400); }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
