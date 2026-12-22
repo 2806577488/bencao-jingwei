@@ -69,6 +69,7 @@ class AppRepository {
     final rows = await db.select('''
       SELECT
         (SELECT COUNT(*) FROM herb) AS herbs,
+        (SELECT COUNT(*) FROM herb WHERE COALESCE(variant_kind,'base') <> 'base') AS variants,
         (SELECT COUNT(*) FROM effect_dict) AS effect_terms,
         (SELECT COUNT(*) FROM herb_effect) AS effect_links,
         (SELECT COUNT(*) FROM herb_tag) AS property_links,
@@ -79,6 +80,7 @@ class AppRepository {
     final r = rows.first;
     return DashboardStats(
       herbs: _asInt(r['herbs']),
+      variants: _asInt(r['variants']),
       effectTerms: _asInt(r['effect_terms']),
       effectLinks: _asInt(r['effect_links']),
       propertyLinks: _asInt(r['property_links']),
@@ -192,7 +194,9 @@ class AppRepository {
   // Read: herbs
   // ---------------------------------------------------------------------------
 
-  static const _herbColumns = 'h.id, h.name_cn, h.latin, h.family, h.part, h.is_guide, h.effect_raw, h.indication_raw';
+  static const _herbColumns = 'h.id, h.name_cn, h.latin, h.family, h.part, h.is_guide, '
+      'h.effect_raw, h.indication_raw, h.parent_id, COALESCE(h.variant_kind, \'base\') AS variant_kind, '
+      'h.variant_note, parent.name_cn AS parent_name';
 
   Future<List<HerbData>> _hydrate(List<Map<String, Object?>> baseRows) async {
     if (baseRows.isEmpty) return [];
@@ -379,18 +383,53 @@ class AppRepository {
           guides: guides[_asInt(r['id'])],
           procs: procs[_asInt(r['id'])],
           relations: relations[_asInt(r['id'])],
+          parentId: _asNullableInt(r['parent_id']),
+          parentName: _asString(r['parent_name']),
+          variantKind: _asString(r['variant_kind']) ?? 'base',
+          variantNote: _asString(r['variant_note']),
         ),
     ];
   }
 
   Future<HerbData?> getHerb(int id) async {
-    final rows = await db.select('SELECT $_herbColumns FROM herb h WHERE h.id = ?', [id]);
+    final rows = await db.select(
+      'SELECT $_herbColumns FROM herb h LEFT JOIN herb parent ON parent.id = h.parent_id WHERE h.id = ?',
+      [id],
+    );
     if (rows.isEmpty) return null;
     return (await _hydrate(rows)).first;
   }
 
   Future<List<HerbData>> allHerbs() async {
-    final rows = await db.select('SELECT $_herbColumns FROM herb h ORDER BY h.name_cn');
+    final rows = await db.select(
+      'SELECT $_herbColumns FROM herb h LEFT JOIN herb parent ON parent.id = h.parent_id ORDER BY h.name_cn',
+    );
+    return _hydrate(rows);
+  }
+
+  /// The base herb plus every related processed/origin variant (including
+  /// nested links such as 生姜 → 干姜 → 炮姜). Used by the detail page for the
+  /// side-by-side family card, so each member stays separately selectable.
+  Future<List<HerbData>> familyOf(int herbId) async {
+    final rootRows = await db.select('''
+      WITH RECURSIVE anc(id, parent_id) AS (
+        SELECT id, parent_id FROM herb WHERE id = ?
+        UNION ALL
+        SELECT h.id, h.parent_id FROM herb h JOIN anc a ON h.id = a.parent_id
+      )
+      SELECT id FROM anc WHERE parent_id IS NULL ORDER BY id LIMIT 1
+    ''', [herbId]);
+    if (rootRows.isEmpty) return [];
+    final rootId = _asInt(rootRows.first['id']);
+    final rows = await db.select('''
+      WITH RECURSIVE tree(id) AS (
+        SELECT ?
+        UNION ALL
+        SELECT h.id FROM herb h JOIN tree t ON h.parent_id = t.id
+      )
+      SELECT $_herbColumns FROM herb h LEFT JOIN herb parent ON parent.id = h.parent_id
+      WHERE h.id IN (SELECT id FROM tree) ORDER BY h.id
+    ''', [rootId]);
     return _hydrate(rows);
   }
 
@@ -405,6 +444,7 @@ class AppRepository {
       final like = '%${_escapeLike(q)}%';
       final parts = <String>[
         "h.name_cn LIKE ? ESCAPE '\\'",
+        "IFNULL(parent.name_cn,'') LIKE ? ESCAPE '\\'",
         "IFNULL(h.latin,'') LIKE ? ESCAPE '\\'",
         "IFNULL(h.family,'') LIKE ? ESCAPE '\\'",
         "IFNULL(h.effect_raw,'') LIKE ? ESCAPE '\\'",
@@ -413,7 +453,7 @@ class AppRepository {
         "EXISTS (SELECT 1 FROM herb_effect qe JOIN effect_dict qd ON qd.code = qe.code WHERE qe.herb_id = h.id AND qd.label LIKE ? ESCAPE '\\')",
         "EXISTS (SELECT 1 FROM herb_bingji qb JOIN bingji_dict qj ON qj.code = qb.code WHERE qb.herb_id = h.id AND qj.label LIKE ? ESCAPE '\\')",
       ];
-      args.addAll(List.filled(8, like));
+      args.addAll(List.filled(9, like));
       if (q.charactersLength >= 3) {
         // The FTS table uses the trigram tokenizer; shorter needles are served
         // by the LIKE predicates above (trigrams cannot match < 3 characters).
@@ -434,7 +474,7 @@ class AppRepository {
         args.addAll(filter.effectCats);
       }
       where.add('EXISTS (SELECT 1 FROM herb_effect fe JOIN effect_dict fd ON fd.code = fe.code '
-          'WHERE fe.herb_id = h.id AND (${parts.join(' OR ')}))');
+          'WHERE fe.herb_id = h.id AND fe.proc_id IS NULL AND (${parts.join(' OR ')}))');
     }
 
     for (final sys in kLocusSystemOrder) {
@@ -442,11 +482,11 @@ class AppRepository {
       if (codes == null || codes.isEmpty) continue;
       if (filter.locusAll.contains(sys) && codes.length > 1) {
         where.add('(SELECT COUNT(DISTINCT fl.code) FROM herb_locus fl WHERE fl.herb_id = h.id '
-            'AND fl.sys = ? AND fl.code IN (${_marks(codes.length)})) = ${codes.length}');
+            'AND fl.proc_id IS NULL AND fl.sys = ? AND fl.code IN (${_marks(codes.length)})) = ${codes.length}');
         args.add(sys);
         args.addAll(codes);
       } else {
-        where.add('EXISTS (SELECT 1 FROM herb_locus fl WHERE fl.herb_id = h.id AND fl.sys = ? '
+        where.add('EXISTS (SELECT 1 FROM herb_locus fl WHERE fl.herb_id = h.id AND fl.proc_id IS NULL AND fl.sys = ? '
             'AND fl.code IN (${_marks(codes.length)}))');
         args.add(sys);
         args.addAll(codes);
@@ -457,7 +497,7 @@ class AppRepository {
     for (final entry in filter.loci.entries) {
       if (kLocusSystemOrder.contains(entry.key) || entry.value.isEmpty) continue;
       final codes = entry.value;
-      where.add('EXISTS (SELECT 1 FROM herb_locus fl WHERE fl.herb_id = h.id AND fl.sys = ? '
+      where.add('EXISTS (SELECT 1 FROM herb_locus fl WHERE fl.herb_id = h.id AND fl.proc_id IS NULL AND fl.sys = ? '
           'AND fl.code IN (${_marks(codes.length)}))');
       args.add(entry.key);
       args.addAll(codes);
@@ -466,7 +506,7 @@ class AppRepository {
     for (final entry in filter.tags.entries) {
       if (entry.value.isEmpty) continue;
       final codes = entry.value;
-      where.add('EXISTS (SELECT 1 FROM herb_tag ft WHERE ft.herb_id = h.id AND ft.code IN (${_marks(codes.length)}))');
+      where.add('EXISTS (SELECT 1 FROM herb_tag ft WHERE ft.herb_id = h.id AND ft.proc_id IS NULL AND ft.code IN (${_marks(codes.length)}))');
       args.addAll(codes);
     }
 
@@ -477,7 +517,7 @@ class AppRepository {
     }
 
     if (filter.guideRoles.isNotEmpty || filter.guideTargets.isNotEmpty || filter.guideDirs.isNotEmpty) {
-      final g = <String>['fg.herb_id = h.id'];
+      final g = <String>['fg.herb_id = h.id', 'fg.proc_id IS NULL'];
       final guideArgs = <Object?>[];
       if (filter.guideRoles.isNotEmpty) {
         g.add('fg.role IN (${_marks(filter.guideRoles.length)})');
@@ -512,7 +552,7 @@ class AppRepository {
       args.addAll(guideArgs);
     }
 
-    final sql = 'SELECT $_herbColumns FROM herb h '
+    final sql = 'SELECT $_herbColumns FROM herb h LEFT JOIN herb parent ON parent.id = h.parent_id '
         '${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'} ORDER BY h.id';
     final rows = await db.select(sql, args);
     final items = await _hydrate(rows);
@@ -535,7 +575,7 @@ class AppRepository {
       }
     }
     if (f.guideRoles.isNotEmpty || f.guideTargets.isNotEmpty || f.guideDirs.isNotEmpty) {
-      if (herb.guides.isNotEmpty) score += 8;
+      if (herb.hasGuide) score += 8;
     }
     score += herb.rankingWeight * 2;
     if (herb.hasGuide) score += 1;
@@ -606,12 +646,15 @@ class AppRepository {
     return _guard(() async {
       final name = input.nameCn.trim();
       if (name.isEmpty) throw RepositoryException('药名不能为空');
+      final kind = const {'base', 'processed', 'origin'}.contains(input.variantKind) ? input.variantKind : 'base';
+      final parentId = kind == 'base' ? null : input.parentId;
       return db.transaction((tx) async {
         final id = await tx.runInsert(
-          'INSERT INTO herb (name_cn, latin, family, part, is_guide, effect_raw, indication_raw) '
-          'VALUES (?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO herb (name_cn, latin, family, part, is_guide, effect_raw, indication_raw, '
+          'parent_id, variant_kind, variant_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [name, cleanNullable(input.latin), cleanNullable(input.family), cleanNullable(input.part),
-            input.isGuide, cleanNullable(input.effectRaw), cleanNullable(input.indicationRaw)],
+            input.isGuide, cleanNullable(input.effectRaw), cleanNullable(input.indicationRaw),
+            parentId, kind, kind == 'base' ? null : cleanNullable(input.variantNote)],
         );
         for (final alias in uniqueStrings(input.aliases.map((e) => e.trim()))) {
           await tx.runInsert('INSERT INTO herb_alias (herb_id, alias) VALUES (?, ?)', [id, alias]);
@@ -625,12 +668,16 @@ class AppRepository {
     return _guard(() async {
       final name = input.nameCn.trim();
       if (name.isEmpty) throw RepositoryException('药名不能为空');
+      final kind = const {'base', 'processed', 'origin'}.contains(input.variantKind) ? input.variantKind : 'base';
+      final parentId = kind == 'base' ? null : input.parentId;
+      if (parentId == id) throw RepositoryException('药材不能把自己作为同组归属');
       await db.transaction((tx) async {
         final changed = await tx.runUpdate(
-          'UPDATE herb SET name_cn = ?, latin = ?, family = ?, part = ?, is_guide = ?, effect_raw = ?, indication_raw = ? '
-          'WHERE id = ?',
+          'UPDATE herb SET name_cn = ?, latin = ?, family = ?, part = ?, is_guide = ?, effect_raw = ?, indication_raw = ?, '
+          'parent_id = ?, variant_kind = ?, variant_note = ? WHERE id = ?',
           [name, cleanNullable(input.latin), cleanNullable(input.family), cleanNullable(input.part),
-            input.isGuide, cleanNullable(input.effectRaw), cleanNullable(input.indicationRaw), id],
+            input.isGuide, cleanNullable(input.effectRaw), cleanNullable(input.indicationRaw),
+            parentId, kind, kind == 'base' ? null : cleanNullable(input.variantNote), id],
         );
         if (changed == 0) throw RepositoryException('药材不存在或已被删除');
         await tx.runDelete('DELETE FROM herb_alias WHERE herb_id = ?', [id]);

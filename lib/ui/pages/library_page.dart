@@ -78,6 +78,7 @@ class _LibraryPageState extends State<LibraryPage> {
         if ((_category == '全部' || h.distinctEffects.any((e) => e.cat == _category)) &&
             (q.isEmpty ||
                 h.nameCn.toLowerCase().contains(q) ||
+                (h.parentName ?? '').toLowerCase().contains(q) ||
                 (h.latin ?? '').toLowerCase().contains(q) ||
                 (h.family ?? '').toLowerCase().contains(q) ||
                 h.aliases.any((a) => a.toLowerCase().contains(q)) ||
@@ -119,7 +120,7 @@ class _LibraryPageState extends State<LibraryPage> {
           PageHeader(
             kicker: '药材库 · MATERIA MEDICA',
             title: '药材库',
-            subtitle: '收录、查阅并维护每味药的性味、定位、功效、引导与证据。所有条目都可继续补充或修订；点击卡片打开完整档案。',
+            subtitle: '本品、炮制品、地域/品种分列各占一个独立条目：各有自己的性味、功效与档案，可分别检索、对比与选入配药台。',
             action: ElevatedButton.icon(
               onPressed: _createHerb,
               icon: const Icon(Icons.add_rounded, size: 18),
@@ -295,6 +296,10 @@ class _LibraryHerbCard extends StatelessWidget {
                         Flexible(
                           child: Text(herb.nameCn, maxLines: 1, overflow: TextOverflow.ellipsis, style: serifStyle(size: 18.5, height: 1.35)),
                         ),
+                        if (herb.isVariant) ...[
+                          const SizedBox(width: 6),
+                          VariantBadge(herb: herb, fontSize: 10),
+                        ],
                         if (herb.hasGuide) ...[
                           const SizedBox(width: 6),
                           const Tooltip(

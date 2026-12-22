@@ -984,6 +984,7 @@ class _GuidedCandidateCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(herb.nameCn, style: serifStyle(size: 20, height: 1.35)),
+                          if (herb.isVariant) VariantBadge(herb: herb, fontSize: 10),
                           if (herb.hasGuide)
                             const TagBadge(label: '引导', icon: Icons.alt_route_rounded, background: AppColors.cinnabarSoft, foreground: AppColors.cinnabarDark, fontSize: 10.5, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                         ],

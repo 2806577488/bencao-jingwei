@@ -1,6 +1,6 @@
 # 本草经纬 · 架构与数据字典
 
-本文记录从对话交接（14 张表 / 1 个视图 / 15 类枚举 / 未确证写 NULL / 炮制品维度 / 组内 OR 组间 AND）到可运行程序的落地方式，以及 v1.1 新增的**自动反佐、药库扩充、三焦清理、读方/配药台**。建表原文见 [schema.sql](schema.sql)，示例数据见 [seed.sql](seed.sql)，数据核查见 [audit-report.md](audit-report.md)。
+本文记录从对话交接（14 张表 / 1 个视图 / 15 类枚举 / 未确证写 NULL / 炮制品维度 / 组内 OR 组间 AND）到可运行程序的落地方式，以及 v1.1 新增的**自动反佐、药库扩充、三焦清理、读方/配药台**。v1.4 的炮制品/地域品种分列见 [variant-split.md](variant-split.md)：它们在 v4 中成为独立 `herb` 行（`parent_id` / `variant_kind` / `variant_note`），旧 `proc_id` 仅兼容旧库。建表原文见 [schema.sql](schema.sql)，示例数据见 [seed.sql](seed.sql)，数据核查见 [audit-report.md](audit-report.md)。
 
 ## 1. 分层
 
@@ -13,10 +13,10 @@ AppRepository                       AppDatabase (drift QueryExecutor)
    │  search：动态构建 WHERE，每组独立 EXISTS      ├─ Web：drift_flutter WasmDatabase
    │  compatCandidates：药性 AND 归经交集 AND 安全过滤 └─ 原生：drift_flutter NativeDatabase（文件持久化）
    ▼                                                 └─ 测试：NativeDatabase.memory()
-SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula / formula_item
+SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula / formula_item；v4 给 herb 增列 parent_id / variant_kind / variant_note（不新增表）
 ```
 
-没有代码生成的表类：`AppDatabase` 直接使用 drift 的事务队列/执行器，所有业务 SQL 都集中在 `lib/data/repository.dart`，方便对照交接 DDL 审计。`AppDatabase.beforeOpen` 负责每次连接 `PRAGMA foreign_keys = ON`、按 `PRAGMA user_version` 分段建表（`schemaV1Statements` → `schemaV2Statements`）、空库时载入 `assets/seed/seed.json`。旧 v1 库升级到 v2 只新增方剂表并从 seed 补入 28 首内置方，保留用户药材与编辑。v3 不改 DDL：未改动的 v2 示例库（仍为 403 味内置药、无自定义药、无自拟方）打开时一次性重载 seed，载入药典 2020 核查后的新数据；有自定义药或自拟方的库不自动重置（避免丢数据），可在「文献与字典 → 恢复示例库」手动载入。
+没有代码生成的表类：`AppDatabase` 直接使用 drift 的事务队列/执行器，所有业务 SQL 都集中在 `lib/data/repository.dart`，方便对照交接 DDL 审计。`AppDatabase.beforeOpen` 负责每次连接 `PRAGMA foreign_keys = ON`、按 `PRAGMA user_version` 分段建表（`schemaV1Statements` → `schemaV2Statements` → `schemaV4Statements`）、空库时载入 `assets/seed/seed.json`。旧 v1 库升级到 v2 只新增方剂表并从 seed 补入 28 首内置方，保留用户药材与编辑。v3 不改 DDL。v4 的 ALTER 前会查 `PRAGMA table_info(herb)`，可幂等重跑：未改动的旧示例库（403 条内置药、无自定义药、无自拟方）重载新种子；有自定义药/自拟方的库不重置，执行 `assets/seed/v4_additions.json` 按药名幂等追加 38 条分列条目。旧库残留的 `proc_id` 不再参与 search/筛选/药性聚合（repository 的 `proc_id IS NULL` 与 `HerbData.own*` 过滤），只在档案的兼容卡片显示。
 
 ## 2. 表与字段
 
@@ -25,9 +25,9 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 | 表 | 字段 | 说明 |
 |---|---|---|
 | `ref` | `id`, `title`, `author`, `era`, `note` | 文献出处；前 4 条为旧“示例整理”，第 5 条为第三方教材知识库来源，第 6 条为《中国药典》2020 年版一部在线摘录核对 |
-| `herb` | `id`, `name_cn UNIQUE`, `latin`, `family`, `part`, `is_guide`, `effect_raw`, `indication_raw` | `is_guide`：NULL 未确证 / 0 否 / 1 有记载；`*_raw` 保留整句供 FTS 兜底 |
+| `herb` | `id`, `name_cn UNIQUE`, `latin`, `family`, `part`, `is_guide`, `effect_raw`, `indication_raw`, `parent_id`, `variant_kind`, `variant_note` | `is_guide`：NULL 未确证 / 0 否 / 1 有记载；`*_raw` 保留整句供 FTS 兜底；v4 的 `parent_id` 指向同组药材（可多层），`variant_kind` ∈ base/processed/origin，`variant_note` 是功效差异说明 |
 | `herb_alias` | `herb_id`, `alias`, PK(`herb_id`,`alias`) | SQLite 无数组类型，别名拆表 |
-| `herb_proc` | `id`, `herb_id`, `proc_name`, `note`, UNIQUE(`herb_id`,`proc_name`) | 炮制品维度；删除时级联挂在它下面的分项证据 |
+| `herb_proc` | `id`, `herb_id`, `proc_name`, `note`, UNIQUE(`herb_id`,`proc_name`) | 旧版炮制品维度，仅保留兼容旧库；新种子 0 行，炮制品/地域品种在 v4 是独立 `herb` 行 |
 
 ### 2.2 药性（3）与作用定位（1）
 
@@ -81,7 +81,7 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 ### 2.7 每连接 / 打开设置
 
 - `PRAGMA foreign_keys = ON`：在 `_AppDatabaseUser.beforeOpen` 每个连接执行一次。
-- `PRAGMA user_version`：当前为 3。`version<1` 建 v1、`version<2` 建 v2、v3 无 DDL；空 `herb` 表加载完整 seed；旧 v1 库非空时只补 `INSERT INTO formula` / `formula_item` 的内置底方；**v2→v3** 时，403 味内置药且无自拟方/自定义药的未改动示例库自动清空业务表并重载新 seed（通常用户无需操作）；有自定义数据时不自动刷新，需手动「恢复示例库」。
+- `PRAGMA user_version`：当前为 4。`version<1` 建 v1、`version<2` 建 v2、`version<4` 时补 v4 的 herb 列/索引（列已存在则跳过）；空 `herb` 表加载完整 seed；旧 v1 库非空时只补 `INSERT INTO formula` / `formula_item` 的内置底方；`previousVersion<4` 时，403 条内置药且无自定义药/自拟方的未改动示例库自动重载新 seed（441 条）；有自定义数据时不重置，执行 `v4_additions.json` 按药名追加新分列条目；旧 `herb_proc` 分项保留在兼容卡片。完整说明见 [variant-split.md](variant-split.md)。
 - `PRAGMA journal_mode = WAL` 未写死：Web 的 WASM 持久化层自选 VFS；原生若需要可在自己的连接层开启。
 - 所有写入通过 drift 的串行事务队列；多步操作（新建/更新药材及别名、恢复示例库）在事务内完成。
 
@@ -126,7 +126,7 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 - `herb_rel.rel`：`xiangxu` 相须 / `xiangshi` 相使 / `xiangwei` 相畏 / `xiangsha` 相杀 / `xiangwu` 相恶 / `fan` 相反（十八反） / `jiuwei` 十九畏
 - `bingji_dict.cat` 初始：郁 / 滞 / 堵 / 湿 / 痰 / 瘀 / 积（可在界面新增其他类别）
 - `conf`：`high` 高 / `mid` 中 / `low` 低
-- `effect_dict.cat` 当前 577 个功效短语，18 个大类：清热 / 解表 / 补虚 / 温里 / 祛湿 / 理气 / 活血 / 化痰止咳 / 安神 / 平肝息风 / 开窍 / 收涩 / 泻下 / 消食 / 祛风湿 / 止血 / 驱虫 / 其他（旧标签类别优先沿用；本轮药典新词条按章节多数票归类，此外对“宁心、开窍、解痉、通淋”等语义明确词加了小范围人工类别覆盖，可由用户扩充词条与类别）
+- `effect_dict.cat` v1.4 起为 583 个功效短语（v1.3 的 577 + 分列新增 6 个），18 个大类：清热 / 解表 / 补虚 / 温里 / 祛湿 / 理气 / 活血 / 化痰止咳 / 安神 / 平肝息风 / 开窍 / 收涩 / 泻下 / 消食 / 祛风湿 / 止血 / 驱虫 / 其他（旧标签类别优先沿用；药典新词条按章节多数票归类，此外对“宁心、开窍、解痉、通淋”等语义明确词加了小范围人工类别覆盖，可由用户扩充词条与类别）
 
 ## 4. 查询语义（界面 = SQL）
 
@@ -159,7 +159,7 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 
 - `autoCompatSuggestion(principal)`：主药只含寒/凉 → `coldMain`，默认 `warm_dry`（温/热 + 燥），同经无结果时退到 `warm`（温/热，不要求燥）；只含温/热 → `warmMain`，取 `cold`（寒/凉）；平性/混合/未录 → `neutral`，**明确不硬推**，仅沿用温燥 + 同经作参考。
 - 页面选择主药后自动执行；只有点击「手动调整条件」或改模板/归经/自定义标签才进入手动模式；结果区顶部的答案卡会显示方向、理由、同经范围与前三味；平性用信息卡说明“不代表寒热相反”。
-- 主药选择从旧的下拉框改为 403 味可搜索弹窗（`HerbPickerDialog`），因为长下拉已不适合全量库。
+- 主药选择从旧的下拉框改为 441 条可搜索弹窗（`HerbPickerDialog`），因为长下拉已不适合全量库；分列条目标有「炮制品 / 地域·品种」并可按同组母名搜到。
 
 ## 5. 示例数据集与出处边界
 
@@ -167,18 +167,18 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 
 - 旧 95 味结构化 `H(...)` 卡片（旧基线，三焦全部清空）；
 - `tool/rag_expand.py`：读取 `tool/source_data/rag_herbs_410.json`（399 味入药 + 11 排除），只新增旧库没有的 306 味（原低置信、待核），并手工补入 2 味：枳壳、**太子参**（`conf=mid`）；合计新增 308 味；
-- **`tool/bopu_apply.py` + `tool/source_data/bopu_2020_facts.json`**（v1.3）：361 味匹配药典 2020 的药材，基础四气/五味/毒性/归经与功能、主治改用第 6 条药典出处；功效词条按药典功能句重建（旧同级标签仍保留原分级，药典不提供分级）；42 味未匹配药保持前两层来源、不标药典已核。特殊对应：生地黄→地黄项生地黄行、天南星内服→制天南星、何首乌/制何首乌合并、冰片→合成冰片、萆薢/礞石按两个同效品种、若干异名映射；详见 `docs/audit-report.md`。
+- **`tool/bopu_apply.py` + `tool/source_data/bopu_2020_facts.json`**（v1.3）：361 味匹配药典 2020 的药材，基础四气/五味/毒性/归经与功能、主治改用第 6 条药典出处；功效词条按药典功能句重建（旧同级标签仍保留原分级，药典不提供分级）；42 味未匹配药保持前两层来源、不标药典已核。v1.4 的 `tool/variants.py` 在 bopu_apply / rag_expand 之后运行：把原先合并入母药的天南星、何首乌恢复为生品自己的药典功能主治，再追加独立的分列条目并传播十八反/十九畏。详见 `docs/audit-report.md` 与 `docs/variant-split.md`。
 
 编译产物：
 
 - `assets/seed/seed.json`：16 条多行 INSERT 语句（含全部外键与 28 首方 + 165 条组成），App 首次启动逐条执行；
 - `docs/seed.sql`：同一份数据的可读 SQL（BEGIN/COMMIT 包裹）；
 - `docs/schema.sql`：从 `lib/data/schema.dart` 提取的 DDL。
-- `lib/data/herb_classes.dart`：`build_seed.py` 从来源 chapter/section 生成的教材药类索引（403 味；缺项夏枯草/钩藤/枳壳/太子参手工归类）。配药台「按药类找」用它，`补气药` 严格按小节筛出 15 味，不会仅凭“健脾/益气”字样把茯苓、苍术、陈皮算进去。
+- `lib/data/herb_classes.dart`：`build_seed.py` 从来源 chapter/section 生成的教材药类索引（v1.4 为 441 条，分列条目继承母药药类；缺项夏枯草/钩藤/枳壳/太子参手工归类）。配药台「按药类找」用它，`补气药` 严格按小节筛出 19 条（含炙甘草、炙黄芪、麸炒白术、炒白扁豆），不会仅凭“健脾/益气”字样把茯苓、苍术、陈皮算进去。
 
 药典匹配的 361 味基础四气/五味/毒性/归经/功效引用第 6 条《中国药典》2020 年版一部（在线摘录核对），`conf=mid`；药典未匹配的 42 味保留第 1 条旧示例或第 5 条第三方教材知识库来源（`low`）。扩展药性标签（走守、燥润等）、病机、引导、药对、炮制品等药典没有的字段继续沿用旧证据（ref 1–4）；没有编造逐字古籍原句作为证据。界面中的用药边界提示是产品的一部分，不应移除。
 
-内置统计（v1.3）：**403 药材（药典匹配 361、未匹配 42）/ 26 条炮制品记录 / 1468 药性证据 / 1000 定位证据（归经 975 + 其它 25，三焦 0）/ 1112 功效证据（577 条词条；已分级 221、未分级 890、炮制分项 1）/ 167 病机关联（25 词条）/ 8 引导记录 / 13 药对关系 / 214 别名 / 6 文献 / 28 方剂 + 165 组成**。炮制品只在旧 95 味与枳壳里有。
+内置统计（v1.4）：**441 条药材（401 独立/本品 + 35 炮制品 + 5 地域/品种；本轮新增 38 条，另干姜/熟地黄归入同组）/ 0 条旧 herb_proc / 1605 药性证据 / 1103 定位证据（三焦 0）/ 1180 功效证据（583 条词条）/ 167 病机关联（25 词条）/ 8 引导记录 / 17 药对关系 / 228 别名 / 6 文献 / 28 方剂 + 165 组成 / 34 个 Flutter 测试**。v1.3 的 403/26/1468/1000/1112/577/13/214 统计与 361/42 药典核对口径见 git 历史与 `docs/audit-report.md`（原 403 中的生品/已有条目已按药典或分列重排）。
 
 ## 6. 编辑操作与约束反馈
 

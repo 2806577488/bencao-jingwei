@@ -79,6 +79,8 @@ class _HerbPickerDialogState extends State<HerbPickerDialog> {
       if (q.isEmpty) return true;
       return [
         h.nameCn,
+        h.parentName ?? '',
+        h.variantKindLabel,
         h.latin ?? '',
         h.family ?? '',
         kHerbChapters[h.nameCn] ?? '',
@@ -110,7 +112,7 @@ class _HerbPickerDialogState extends State<HerbPickerDialog> {
                 ],
               ),
               Text(
-                widget.subtitle ?? '药库共 ${widget.herbs.length} 味 · 当前 ${list.length} 味${preset.key == 'all' ? '' : ' · 药类：${preset.label}'}',
+                widget.subtitle ?? '药库共 ${widget.herbs.length} 条（含炮制品、地域/品种分列）· 当前 ${list.length} 条${preset.key == 'all' ? '' : ' · 药类：${preset.label}'}',
                 style: sansStyle(size: 12, color: AppColors.textMuted, height: 1.5),
               ),
               const SizedBox(height: 10),
@@ -185,19 +187,20 @@ class _HerbPickerDialogState extends State<HerbPickerDialog> {
                                             crossAxisAlignment: WrapCrossAlignment.center,
                                             children: [
                                               Text(h.nameCn, style: serifStyle(size: 17.5, height: 1.3)),
+                                              if (h.isVariant) VariantBadge(herb: h, fontSize: 10),
                                               if (already)
                                                 const TagBadge(label: '已在方中', background: AppColors.paperDark, foreground: AppColors.textMuted, fontSize: 10, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                                               if (h.duLabels.any((d) => d != '无毒'))
                                                 TagBadge(label: h.duLabels.join('、'), background: AppColors.dangerSoft, foreground: AppColors.danger, fontSize: 10, padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2)),
                                               if (h.hasGuide)
                                                 const TagBadge(label: '有引经记载', icon: Icons.alt_route_rounded, background: AppColors.jadeSoft, foreground: AppColors.jade, fontSize: 10, padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2)),
-                                              if (kHerbSafetyNotes.containsKey(h.nameCn))
+                                              if (safetyNoteForHerb(h.nameCn, h.parentName) != null)
                                                 const TagBadge(label: '肝损伤风险', icon: Icons.warning_amber_rounded, background: AppColors.dangerSoft, foreground: AppColors.danger, fontSize: 10, padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2)),
                                             ],
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            '$qiWei · 归 ${h.organs.join('、')}${effects.isEmpty ? '' : ' · $effects'}',
+                                            '${h.isVariant && h.parentName != null ? '同组：${h.parentName} · ' : ''}$qiWei · 归 ${h.organs.join('、')}${effects.isEmpty ? '' : ' · $effects'}',
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: sansStyle(size: 11.6, color: AppColors.textMuted, height: 1.5),

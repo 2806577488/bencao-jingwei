@@ -508,6 +508,7 @@ class _CompatibilityPageState extends State<CompatibilityPage> {
                   children: [
                     Flexible(child: Text(herb.nameCn, style: serifStyle(size: 19, height: 1.35))),
                     const SizedBox(width: 8),
+                    if (herb.isVariant) VariantBadge(herb: herb, fontSize: 10.3),
                     if (herb.hasGuide)
                       const TagBadge(label: '有引导记载', background: AppColors.cinnabarSoft, foreground: AppColors.cinnabarDark, fontSize: 10.5, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                   ],
@@ -1299,7 +1300,7 @@ class _CompatCandidateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final matched = <TagLink>[];
     final seen = <String>{};
-    for (final t in herb.tags) {
+    for (final t in herb.ownTags) {
       final selected = selectedTagCodes[t.cat]?.contains(t.code) ?? false;
       if (!selected) continue;
       final key = '${t.cat}|${t.label}|${t.procName ?? ''}';
@@ -1337,6 +1338,7 @@ class _CompatCandidateCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(herb.nameCn, style: serifStyle(size: 21, height: 1.35)),
+                        if (herb.isVariant) VariantBadge(herb: herb, fontSize: 10.5),
                         if (herb.hasGuide)
                           const TagBadge(label: '有引导记载', icon: Icons.alt_route_rounded, background: AppColors.cinnabarSoft, foreground: AppColors.cinnabarDark, fontSize: 10.5, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                       ],

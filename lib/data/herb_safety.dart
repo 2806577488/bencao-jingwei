@@ -11,3 +11,10 @@ const Map<String, String> kHerbSafetyNotes = {
   '何首乌':
       '《中国药典》2020 年版中，何首乌与制何首乌的性味与归经均为“苦、甘、涩，微温。归肝、心、肾经”，正文未列“小毒 / 有毒”。另据国家药监局 2014 年第 61 期药品不良反应信息通报：口服何首乌及其成方制剂可能导致肝损伤，制何首乌的风险低于生何首乌。不要把“药典未标毒”当成可以随意服用：不宜长期、大量服用，须规范炮制并遵医嘱；肝功能异常者慎用或禁用。',
 };
+
+/// Safety overlays follow the herb family: 制何首乌 and other variants must
+/// keep the 何首乌 hepatotoxicity warning even though the key is the base name.
+String? safetyNoteForHerb(String name, [String? parentName]) {
+  return kHerbSafetyNotes[name] ??
+      (parentName == null ? null : kHerbSafetyNotes[parentName]);
+}

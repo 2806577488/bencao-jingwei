@@ -736,14 +736,174 @@ def multi_insert(table, cols, rows):
     return f"INSERT INTO {table} ({','.join(cols)}) VALUES\n{body}"
 
 
+def _name_sql(name):
+    return "(SELECT id FROM herb WHERE name_cn = " + sql_lit(name) + ")"
+
+
+def write_v4_additions(effect_code):
+    """Name-based v4 upgrade script for existing databases with custom data.
+
+    The normal seed (assets/seed/seed.json) uses fixed ids and is loaded for a
+    fresh or pristine demo database.  An existing database may already contain
+    user herbs / saved formulas with ids that collide with new built-ins, so
+    this script inserts new variant herbs without ids and resolves every link
+    by name.  It is idempotent and never deletes user herbs or formulas.
+    """
+    from variants import (
+        ALIASES_TO_REMOVE_FROM_PARENT, RAW_ALIASES, RELINK_EXISTING, SAFETY_RELATIONS,
+    )
+
+    by_name = {h["name"]: h for h in HERBS}
+    out = []
+    # Dictionaries first (OR IGNORE keeps any locally edited entries).
+    ref_rows = [(i + 1, *r) for i, r in enumerate(REFS)]
+    out.append("INSERT OR IGNORE INTO ref (id,title,author,era,note) VALUES\n" + ",\n".join(
+        "(" + ",".join(sql_lit(v) for v in row) + ")" for row in ref_rows))
+    tag_rows = []
+    for cat, items in TAG_DICT.items():
+        for code, label in items:
+            tag_rows.append((code, cat, label, "enum", 1))
+    out.append("INSERT OR IGNORE INTO tag_dict (code,cat,label,kind,ref_id) VALUES\n" + ",\n".join(
+        "(" + ",".join(sql_lit(v) for v in row) + ")" for row in tag_rows))
+    bj_rows = [(code, label, cat, 1) for label, (code, cat) in BINGJI.items()]
+    out.append("INSERT OR IGNORE INTO bingji_dict (code,label,cat,ref_id) VALUES\n" + ",\n".join(
+        "(" + ",".join(sql_lit(v) for v in row) + ")" for row in bj_rows))
+    out.append(multi_insert("meridian_map", ["zangfu", "meridian"], list(MERIDIAN_MAP.items())).replace(
+        "INSERT INTO", "INSERT OR IGNORE INTO", 1))
+    effect_cats = {}
+    for h in HERBS:
+        for e in h["effects"]:
+            old = effect_cats.get(e[1])
+            if old is not None and old != e[0]:
+                raise ValueError(f"effect {e[1]} category conflict while writing v4 additions")
+            effect_cats[e[1]] = e[0]
+    eff_rows = [(code, label, effect_cats[label], 1) for label, code in effect_code.items()]
+    out.append("INSERT OR IGNORE INTO effect_dict (code,label,cat,ref_id) VALUES\n" + ",\n".join(
+        "(" + ",".join(sql_lit(v) for v in row) + ")" for row in eff_rows))
+
+    # Link already-existing separate herbs into a comparison family.
+    for name in RELINK_EXISTING:
+        h = by_name[name]
+        out.append(
+            "UPDATE herb SET " + ", ".join([
+                "parent_id = " + _name_sql(h["_variant_parent"]),
+                "variant_kind = " + sql_lit(h["_variant_kind"]),
+                "variant_note = " + sql_lit(h["_variant_note"]),
+            ]) + " WHERE name_cn = " + sql_lit(name))
+
+    for base_name, bad in ALIASES_TO_REMOVE_FROM_PARENT.items():
+        for alias in bad:
+            out.append(
+                "DELETE FROM herb_alias WHERE herb_id = " + _name_sql(base_name) +
+                " AND alias = " + sql_lit(alias))
+    for base_name, aliases in RAW_ALIASES.items():
+        for alias in aliases:
+            out.append(
+                "INSERT OR IGNORE INTO herb_alias (herb_id, alias) VALUES (" +
+                _name_sql(base_name) + ", " + sql_lit(alias) + ")")
+
+    # v1.3 had folded two processed forms into their base card.  New variants
+    # carry those effects now; restore the old base rows to the raw monograph
+    # (only when they still look like the built-in merged text, so deliberate
+    # user edits are not overwritten).
+    out.append(
+        "UPDATE herb SET effect_raw = '解毒，消痈，截疟，润肠通便', "
+        "indication_raw = '用于疮痈，瘰疬，风疹瘙痒，久疟体虚，肠燥便秘' "
+        "WHERE name_cn = '何首乌' AND effect_raw LIKE '%制何首乌%'")
+    out.append(
+        "DELETE FROM herb_effect WHERE herb_id = " + _name_sql("何首乌") +
+        " AND proc_id IS NULL AND ref_id = 6 AND code IN (SELECT code FROM effect_dict WHERE label IN "
+        "('补肝肾','益精血','乌须发','强筋骨','化浊降脂'))")
+    out.append(
+        "UPDATE herb SET effect_raw = '散结消肿', indication_raw = '外用治痈肿，蛇虫咬伤' "
+        "WHERE name_cn = '天南星' AND effect_raw = '燥湿化痰，祛风止痉，散结消肿'")
+    out.append(
+        "DELETE FROM herb_effect WHERE herb_id = " + _name_sql("天南星") +
+        " AND proc_id IS NULL AND ref_id = 6 AND code IN (SELECT code FROM effect_dict WHERE label IN "
+        "('燥湿化痰','祛风止痉'))")
+
+    # Insert variant herb rows by name (no fixed id); populate children by
+    # looking up the name again, so existing custom ids are untouched.
+    new_variants = [h for h in HERBS if h.get("_source") == "bopu2020_variant"]
+    for h in new_variants:
+        cols = ("name_cn", "latin", "family", "part", "is_guide", "effect_raw", "indication_raw",
+                "parent_id", "variant_kind", "variant_note")
+        vals = (h["name"], h["latin"], h["family"], h["part"], None, h["raw"], h["indications"],
+                _name_sql(h["_variant_parent"]), h["_variant_kind"], h["_variant_note"])
+        out.append("INSERT OR IGNORE INTO herb (" + ",".join(cols) + ") VALUES (" +
+                   ",".join(v if isinstance(v, str) and v.startswith("(SELECT") else sql_lit(v) for v in vals) + ")")
+
+    for h in new_variants:
+        name_sql = _name_sql(h["name"])
+        for alias in h["aliases"]:
+            out.append("INSERT OR IGNORE INTO herb_alias (herb_id, alias) VALUES (" +
+                       name_sql + ", " + sql_lit(alias) + ")")
+        # 四气、五味、毒性
+        base_tags = []
+        if h.get("_qi"):
+            base_tags.append((TAG_LOOKUP[("qi", h["_qi"])], 6, "mid"))
+        for w in h.get("_wei", []):
+            base_tags.append((TAG_LOOKUP[("wei", w)], 6, "mid"))
+        if h.get("_du"):
+            base_tags.append((TAG_LOOKUP[("du", h["_du"])], 6, "mid"))
+        for code, ref_id, conf in base_tags:
+            out.append(
+                "INSERT OR IGNORE INTO herb_tag (herb_id, proc_id, code, lv, ref_id, quote, conf) VALUES (" +
+                name_sql + ", NULL, " + sql_lit(code) + ", NULL, " + str(ref_id) + ", NULL, " + sql_lit(conf) + ")")
+        for t in h.get("tags", []):
+            cat, label = t[0], t[1]
+            out.append(
+                "INSERT OR IGNORE INTO herb_tag (herb_id, proc_id, code, lv, ref_id, quote, conf) VALUES (" +
+                name_sql + ", NULL, " + sql_lit(TAG_LOOKUP[(cat, label)]) + ", NULL, 1, NULL, 'low')")
+        for organ in h.get("meridian", []):
+            out.append(
+                "INSERT OR IGNORE INTO herb_locus (herb_id, proc_id, sys, code, ref_id, quote) VALUES (" +
+                name_sql + ", NULL, 'jingluo', " + sql_lit(organ) + ", 6, NULL)")
+        for e in h.get("effects", []):
+            cat, label, lv = e[0], e[1], e[2]
+            out.append(
+                "INSERT OR IGNORE INTO herb_effect (herb_id, proc_id, code, lv, ref_id, quote, conf) VALUES (" +
+                name_sql + ", NULL, " + sql_lit(effect_code[label]) + ", " + str(lv) + ", 6, NULL, 'mid')")
+
+    # Base tags that used to hang off a proc_id (大黄 走而不守; 干姜 ...).
+    for base_name in ("大黄", "干姜"):
+        h = by_name[base_name]
+        for t in h.get("tags", []):
+            cat, label = t[0], t[1]
+            out.append(
+                "INSERT OR IGNORE INTO herb_tag (herb_id, proc_id, code, lv, ref_id, quote, conf) VALUES (" +
+                _name_sql(base_name) + ", NULL, " + sql_lit(TAG_LOOKUP[(cat, label)]) + ", NULL, 1, NULL, 'low')")
+
+    # Relations (including contraindications propagated to variants) by name.
+    for h in HERBS:
+        for other, cn_rel, quote in h.get("rels", []):
+            out.append(
+                "INSERT OR IGNORE INTO herb_rel (a_id, b_id, rel, ref_id, quote) VALUES (" +
+                _name_sql(h["name"]) + ", " + _name_sql(other) + ", " + sql_lit(REL_MAP[cn_rel]) +
+                ", 4, " + sql_lit(quote) + ")")
+
+    path = ROOT / "assets/seed/v4_additions.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  v4 additions written: {len(new_variants)} new variants, {len(out)} statements -> {path.relative_to(ROOT)}")
+
+
 def schema_statements_from_dart():
     src = (ROOT / "lib/data/schema.dart").read_text(encoding="utf-8")
-    pattern = re.compile(r"'''\n(.*?)'''|'([^'\n]*)'", re.S)
+    pattern = re.compile(r"'''\n(.*?)'''|\"([^\"\n]*)\"|'([^'\n]*)'", re.S)
     stmts = []
-    for marker in ("const List<String> schemaV1Statements = [", "const List<String> schemaV2Statements = ["):
+    for marker in (
+        "const List<String> schemaV1Statements = [",
+        "const List<String> schemaV2Statements = [",
+        "const List<String> schemaV4Statements = [",
+    ):
         block = src.split(marker, 1)[1].split("\n];", 1)[0]
         for m in pattern.finditer(block):
-            stmts.append(m.group(1) if m.group(1) is not None else m.group(2).replace("\\'", "'"))
+            if m.group(1) is not None:
+                stmts.append(m.group(1))
+            elif m.group(2) is not None:
+                stmts.append(m.group(2).replace("\\\"", '"'))
+            else:
+                stmts.append(m.group(3).replace("\\'", "'"))
     assert len(stmts) >= 30, f"schema parse produced only {len(stmts)} statements"
     return stmts
 
@@ -797,14 +957,18 @@ def build():
     rows = [(effect_code[label], label, cat, 1) for label, cat in effect_cat.items()]
     stmts.append(multi_insert("effect_dict", ["code", "label", "cat", "ref_id"], rows))
 
-    # Herbs
+    # Herbs.  Processed products and region/species variants are first-class
+    # rows linked by parent_id / variant_kind; see tool/variants.py.
     rows = []
     for h in HERBS:
         is_guide = 1 if h["guiding"] else None
+        parent = h.get("_variant_parent")
         rows.append((h["_id"], h["name"], h["latin"], h["family"], h["part"], is_guide,
-                     h["raw"], h["indications"]))
+                     h["raw"], h["indications"], names[parent] if parent else None,
+                     h.get("_variant_kind", "base"), h.get("_variant_note")))
     stmts.append(multi_insert(
-        "herb", ["id", "name_cn", "latin", "family", "part", "is_guide", "effect_raw", "indication_raw"], rows))
+        "herb", ["id", "name_cn", "latin", "family", "part", "is_guide", "effect_raw", "indication_raw",
+                 "parent_id", "variant_kind", "variant_note"], rows))
 
     alias_rows, proc_rows, tag_rows, locus_rows, effect_rows = [], [], [], [], []
     proc_ids = {}
@@ -862,7 +1026,11 @@ def build():
 
     assert alias_rows, "no aliases"
     stmts.append(multi_insert("herb_alias", ["herb_id", "alias"], alias_rows))
-    stmts.append(multi_insert("herb_proc", ["id", "herb_id", "proc_name", "note"], proc_rows))
+    # v4 promotes all processed products to real herb rows, so the legacy
+    # per-herb proc_id dimension has no seeded rows any more (the table stays
+    # for backwards compatibility with existing custom databases).
+    if proc_rows:
+        stmts.append(multi_insert("herb_proc", ["id", "herb_id", "proc_name", "note"], proc_rows))
     stmts.append(multi_insert("herb_tag", ["herb_id", "proc_id", "code", "lv", "ref_id", "quote", "conf"], tag_rows))
     stmts.append(multi_insert("herb_locus", ["herb_id", "proc_id", "sys", "code", "ref_id", "quote"], locus_rows))
     stmts.append(multi_insert(
@@ -960,6 +1128,11 @@ def build():
     assert not fk, f"foreign key violations: {fk[:5]}"
     con.close()
 
+    # For existing v1-v3 databases that contain custom content, a full reset
+    # would lose data.  Emit a name-based, idempotent additions script that
+    # adds the new variant rows without touching user herbs / formulas.
+    write_v4_additions(effect_code)
+
     out_dir = ROOT / "assets/seed"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "seed.json").write_text(json.dumps(stmts, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -969,6 +1142,7 @@ def build():
         "-- 本草经纬 SQLite schema（与 lib/data/schema.dart 保持同步，由 tool/build_seed.py 生成）\n"
         "-- v1: 14 张普通表 + herb_fts 虚拟表 + v_meridian 视图 + 3 个 FTS 同步触发器\n"
         "-- v2: + formula / formula_item（方剂库与配药台）\n"
+        "-- v4: herb.parent_id / variant_kind / variant_note（炮制品与地域品种独立成条）\n"
         "PRAGMA foreign_keys = ON;\n\n" + ";\n\n".join(schema) + ";\n",
         encoding="utf-8",
     )
@@ -1023,6 +1197,10 @@ HERBS[:] = expand_herbs(HERBS)
 from bopu_apply import apply_bopu_audit
 
 HERBS[:] = apply_bopu_audit(HERBS)
+
+from variants import apply_variants
+
+HERBS[:] = apply_variants(HERBS)
 
 if __name__ == "__main__":
     build()

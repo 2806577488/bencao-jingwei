@@ -42,6 +42,7 @@ class HerbDetailPage extends StatefulWidget {
 class _HerbDetailPageState extends State<HerbDetailPage> {
   HerbData? _herb;
   List<RefEntry> _refs = [];
+  List<HerbData> _family = [];
   bool _loading = true;
   String? _error;
 
@@ -59,12 +60,15 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
     try {
       final herbFuture = appState.repo.getHerb(widget.herbId);
       final refsFuture = appState.repo.refs();
+      final familyFuture = appState.repo.familyOf(widget.herbId);
       final herb = await herbFuture;
       final refs = await refsFuture;
+      final family = await familyFuture;
       if (!mounted) return;
       setState(() {
         _herb = herb;
         _refs = refs;
+        _family = family;
         _loading = false;
         _error = herb == null ? '没有找到这味药材，可能已被删除。' : null;
       });
@@ -80,9 +84,11 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
   Future<void> _refresh() async {
     try {
       final herb = await appState.repo.getHerb(widget.herbId);
+      final family = await appState.repo.familyOf(widget.herbId);
       if (!mounted) return;
       setState(() {
         _herb = herb;
+        _family = family;
         _error = herb == null ? '没有找到这味药材，可能已被删除。' : null;
       });
     } catch (error) {
@@ -118,6 +124,21 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
       await _refresh();
       if (mounted) showSnack(context, '炮制品已添加');
     }
+  }
+
+  Future<void> _createVariant() async {
+    final herb = _herb;
+    if (herb == null) return;
+    final id = await showHerbBasicDialog(context, presetParent: herb);
+    if (id != null && mounted) {
+      await _refresh();
+      if (mounted) showSnack(context, '已新增同组独立条目：可继续为它补充性味、功效与证据。');
+    }
+  }
+
+  void _openFamilyMember(HerbData member) {
+    if (member.id == widget.herbId) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HerbDetailPage(herbId: member.id)));
   }
 
   Future<void> _deleteProc(ProcInfo p) async {
@@ -248,7 +269,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
     if (herb == null) return;
     final entries = tags
         ? [
-            for (final t in herb.tags)
+            for (final t in herb.ownTags)
               _ManageEntry(
                 id: t.id,
                 title: '${tagCategoryLabel(t.cat)} · ${t.label}${t.procName == null ? '' : '（${t.procName}）'}',
@@ -260,7 +281,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
               ),
           ]
         : [
-            for (final l in herb.loci)
+            for (final l in herb.ownLoci)
               _ManageEntry(
                 id: l.id,
                 title: '${kLocusSystemLabels[l.sys] ?? l.sys} · ${locusCodeLabel(l.sys, l.code, full: true)}${l.procName == null ? '' : '（${l.procName}）'}',
@@ -355,7 +376,8 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
           final guides = _guidesCard(herb);
           final bingji = _bingjiCard(herb);
           final relations = _relationsCard(herb);
-          final procs = _procsCard(herb);
+          final variants = _variantsCard(herb);
+          final procs = herb.procs.isEmpty ? null : _procsCard(herb);
           final refs = _refsCard(herb);
           final sections = wide
               ? Row(
@@ -363,7 +385,16 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                   children: [
                     Expanded(child: Column(children: [effects, const SizedBox(height: 16), tags, const SizedBox(height: 16), loci, const SizedBox(height: 16), bingji])),
                     const SizedBox(width: 18),
-                    Expanded(child: Column(children: [guides, const SizedBox(height: 16), relations, const SizedBox(height: 16), procs, const SizedBox(height: 16), refs])),
+                    Expanded(child: Column(children: [
+                      guides,
+                      const SizedBox(height: 16),
+                      relations,
+                      const SizedBox(height: 16),
+                      variants,
+                      if (procs != null) ...[const SizedBox(height: 16), procs],
+                      const SizedBox(height: 16),
+                      refs,
+                    ])),
                   ],
                 )
               : Column(children: [
@@ -379,7 +410,8 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                   const SizedBox(height: 14),
                   relations,
                   const SizedBox(height: 14),
-                  procs,
+                  variants,
+                  if (procs != null) ...[const SizedBox(height: 14), procs],
                   const SizedBox(height: 14),
                   refs,
                 ]);
@@ -392,10 +424,10 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildHero(context, herb, w),
-                    if (kHerbSafetyNotes[herb.nameCn] != null) ...[
+                    if (safetyNoteForHerb(herb.nameCn, herb.parentName) != null) ...[
                       const SizedBox(height: 14),
                       InfoNote(
-                        text: kHerbSafetyNotes[herb.nameCn]!,
+                        text: safetyNoteForHerb(herb.nameCn, herb.parentName)!,
                         color: AppColors.dangerSoft,
                         iconColor: AppColors.danger,
                         icon: Icons.gpp_maybe_outlined,
@@ -465,6 +497,15 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
               TagBadge(label: role, background: AppColors.goldSoft, foreground: AppColors.amber, icon: Icons.alt_route_rounded, fontSize: 11.5),
             if (herb.procs.isNotEmpty)
               TagBadge(label: '${herb.procs.length} 种炮制分项', background: AppColors.jadeSoft, foreground: AppColors.jade, icon: Icons.layers_outlined, fontSize: 11.5),
+            if (herb.isVariant) VariantBadge(herb: herb, fontSize: 11.5),
+            if (_family.length > 1)
+              TagBadge(
+                label: '同组 ${_family.length - 1} 个分列条目',
+                background: AppColors.blueSoft,
+                foreground: AppColors.blue,
+                icon: Icons.compare_arrows_rounded,
+                fontSize: 11.5,
+              ),
           ],
         ),
       ],
@@ -618,7 +659,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
   }
 
   Widget _effectsCard(HerbData herb) {
-    final sorted = [...herb.effects]..sort((a, b) {
+    final sorted = [...herb.ownEffects]..sort((a, b) {
         final lv = b.lv.compareTo(a.lv);
         return lv != 0 ? lv : a.id.compareTo(b.id);
       });
@@ -688,7 +729,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
 
   Widget _tagsCard(HerbData herb) {
     final groups = <String, List<TagLink>>{};
-    for (final t in herb.tags) {
+    for (final t in herb.ownTags) {
       groups.putIfAbsent(t.cat, () => []).add(t);
     }
     final orderedCats = kTagCategoryOrder.where(groups.containsKey).toList()
@@ -738,7 +779,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                     ),
                   ),
                 ],
-                Text('共 ${herb.tags.length} 条药性证据 · 点击“管理”可看出处、置信度或删除单条记录。',
+                Text('共 ${herb.ownTags.length} 条药性证据 · 点击“管理”可看出处、置信度或删除单条记录。',
                     style: sansStyle(size: 11, color: AppColors.textFaint, height: 1.5)),
               ],
             ),
@@ -757,7 +798,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
 
   Widget _lociCard(HerbData herb) {
     final groups = <String, List<LocusLink>>{};
-    for (final l in herb.loci) {
+    for (final l in herb.ownLoci) {
       groups.putIfAbsent(l.sys, () => []).add(l);
     }
     final ordered = kLocusSystemOrder.where(groups.containsKey).toList()
@@ -809,7 +850,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                     ),
                   ),
                 ],
-                Text('共 ${herb.loci.length} 条定位证据 · 示例库未预置三焦归属；归经不可反推三焦，三焦须独立辨证录入。',
+                Text('共 ${herb.ownLoci.length} 条定位证据 · 示例库未预置三焦归属；归经不可反推三焦，三焦须独立辨证录入。',
                     style: sansStyle(size: 11, color: AppColors.textFaint, height: 1.5)),
               ],
             ),
@@ -831,12 +872,12 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
       title: '引导关系',
       subtitle: '引经报使、使药、药引分别记录，不由归经或走守自动推导。未收录只是“尚无证据”，不等于“不能引经”。',
       trailing: _actionButton(Icons.add_rounded, '添加引导', _addGuiding),
-      child: herb.guides.isEmpty
+      child: herb.ownGuides.isEmpty
           ? _emptyBlock('未收录引导证据。走而不守不等于能做引药，归经也不等于引经；请不要据此推断。', icon: Icons.alt_route_rounded, color: AppColors.amberSoft)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final g in herb.guides) ...[
+                for (final g in herb.ownGuides) ...[
                   Container(
                     padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
                     decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(12)),
@@ -877,7 +918,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                   ),
                   const SizedBox(height: 7),
                 ],
-                Text('共 ${herb.guides.length} 条引导证据 · 每一条都应能回到原文或明确的整理依据。',
+                Text('共 ${herb.ownGuides.length} 条引导证据 · 每一条都应能回到原文或明确的整理依据。',
                     style: sansStyle(size: 11, color: AppColors.textFaint, height: 1.5)),
               ],
             ),
@@ -974,11 +1015,125 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
     );
   }
 
+  Widget _variantsCard(HerbData herb) {
+    final others = _family.where((m) => m.id != herb.id).toList();
+    return _sectionCard(
+      title: '同组药材 · 炮制品与地域品种',
+      subtitle: '炮制规格、地域来源或基原品种不同，性味功效侧重可以不同。以下条目各自是独立药材，可分别打开档案、对比药性、分别选入配药台。',
+      trailing: _actionButton(Icons.add_rounded, '新增分列条目', _createVariant),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (herb.isVariant)
+            Container(
+              margin: const EdgeInsets.only(bottom: 9),
+              padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+              decoration: BoxDecoration(
+                color: AppColors.amberSoft.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(Icons.info_outline_rounded, size: 16, color: AppColors.amber),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      [
+                        '本条：${herb.variantKindLabel}${herb.parentName == null ? '' : ' · 同组 ${herb.parentName}'}',
+                        if (herb.variantNote != null && herb.variantNote!.isNotEmpty) herb.variantNote!,
+                      ].join('\n'),
+                      style: sansStyle(size: 12.2, color: AppColors.textSoft, height: 1.65),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (others.isEmpty)
+            _emptyBlock('这一条暂未关联其他炮制品或地域/品种分列条目。可以点右上角“新增分列条目”，把它建成一味独立药材并归属到同组。')
+          else
+            for (final m in others) ...[
+              _familyMemberTile(m),
+              const SizedBox(height: 8),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _familyMemberTile(HerbData m) {
+    final nature = [...m.qiLabels, ...m.weiLabels].join('、');
+    final effects = m.distinctEffects.take(4).map((e) => e.label).join('、');
+    return InkWell(
+      onTap: () => _openFamilyMember(m),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+        decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(12)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 3,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(m.nameCn, style: serifStyle(size: 17, height: 1.3)),
+                      if (m.isVariant)
+                        VariantBadge(herb: m, fontSize: 10)
+                      else
+                        const TagBadge(
+                          label: '本品',
+                          background: AppColors.inkMist,
+                          foreground: AppColors.ink,
+                          fontSize: 10,
+                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (nature.isNotEmpty) nature,
+                      if (m.organs.isNotEmpty) '归 ${m.organs.take(4).join('、')}',
+                      if (effects.isNotEmpty) effects,
+                    ].join(' · '),
+                    style: sansStyle(size: 11.8, color: AppColors.textSoft, height: 1.55),
+                  ),
+                  if (m.variantNote != null && m.variantNote!.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      m.variantNote!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: sansStyle(size: 11.3, color: AppColors.textMuted, height: 1.55),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 5),
+              child: Icon(Icons.chevron_right_rounded, size: 19, color: AppColors.textFaint),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _procsCard(HerbData herb) {
     return _sectionCard(
-      title: '炮制品',
-      subtitle: '字段挂在炮制品上：同一药材的生姜、干姜、炮姜走守不同。删除炮制分会移除挂在它上面的分项证据。',
-      trailing: _actionButton(Icons.add_rounded, '添加炮制', _addProc),
+      title: '旧版炮制分项（兼容）',
+      subtitle: '旧版本把少量药性记录挂在药材下的 proc_id 上；新版本请把炮制品建成独立药材（见“同组药材”卡片）。以下仅用于查看或清理升级前留下的旧分项记录。',
+      trailing: _actionButton(Icons.add_rounded, '旧版分项', _addProc),
       child: herb.procs.isEmpty
           ? _emptyBlock('暂无炮制品分项；当前药性、定位与功效都记录在药材整体上（proc_id 为空）。')
           : Column(

@@ -136,6 +136,23 @@ class _AppDatabaseUser extends QueryExecutorUser {
           await executor.runCustom(statement);
         }
       }
+      if (version < 4) {
+        // Fresh DBs also reach this branch (after v1 + v2): the v4 statements
+        // are additive ALTERs/indexes, so they work for both old and new DBs.
+        // Check columns first so a database whose user_version was reset or
+        // partially migrated can be opened idempotently.
+        final columns = await executor.runSelect('PRAGMA table_info(herb)', const []);
+        final names = {for (final c in columns) c['name'] as String};
+        const required = ['parent_id', 'variant_kind', 'variant_note'];
+        for (var i = 0; i < required.length; i++) {
+          if (!names.contains(required[i])) {
+            await executor.runCustom(schemaV4Statements[i]);
+          }
+        }
+        for (final statement in schemaV4Statements.skip(required.length)) {
+          await executor.runCustom(statement);
+        }
+      }
       await executor.runCustom('PRAGMA user_version = $kSchemaVersion');
     }
     final countRows = await executor.runSelect('SELECT COUNT(*) AS c FROM herb', const []);
@@ -143,46 +160,65 @@ class _AppDatabaseUser extends QueryExecutorUser {
     if (herbCount == 0) {
       // Empty database (first run or user cleared everything): load the
       // explicitly labelled demo library so the app is usable immediately.
-      final raw = await rootBundle.loadString('assets/seed/seed.json');
-      final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
-      for (final statement in statements) {
-        await executor.runCustom(statement);
-      }
-    } else if (previousVersion < 2) {
-      // Existing v1 browser databases keep all user herbs; only add the new
-      // read-only built-in formulas from the seed (custom formulas cannot
-      // exist before v2).
-      final raw = await rootBundle.loadString('assets/seed/seed.json');
-      final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
-      for (final statement in statements) {
-        final trimmed = statement.trimLeft();
-        if (trimmed.startsWith('INSERT INTO formula ') || trimmed.startsWith('INSERT INTO formula_item ')) {
-          await executor.runCustom(statement);
-        }
-      }
-    } else if (previousVersion == 2 && herbCount == 403) {
-      // v2 → v3: the built-in demo facts were corrected against the 2020
-      // Pharmacopoeia.  A pristine v2 demo library (403 built-ins only, no
-      // user herb, no saved custom formula) is re-seeded once so the user sees
-      // the corrected data without having to reset manually.
-      final custom = await executor.runSelect('SELECT COUNT(*) AS c FROM formula WHERE is_builtin = 0', const []);
+      await _loadSeed(executor);
+    } else if (previousVersion < kSchemaVersion) {
+      final customRows = await executor.runSelect('SELECT COUNT(*) AS c FROM formula WHERE is_builtin = 0', const []);
       final extras = await executor.runSelect('SELECT COUNT(*) AS c FROM herb WHERE id > 403', const []);
-      if (((custom.first['c'] as int?) ?? 0) == 0 && ((extras.first['c'] as int?) ?? 0) == 0) {
-        const tables = <String>[
-          'formula_item', 'formula', 'herb_rel', 'guiding', 'herb_bingji', 'herb_tag',
-          'herb_locus', 'herb_effect', 'herb_proc', 'herb_alias', 'herb', 'effect_dict',
-          'bingji_dict', 'tag_dict', 'meridian_map', 'ref',
-        ];
-        for (final table in tables) {
-          await executor.runCustom('DELETE FROM $table');
-        }
-        await executor.runCustom('DELETE FROM herb_fts');
+      final pristine = herbCount == 403 &&
+          ((customRows.first['c'] as int?) ?? 0) == 0 &&
+          ((extras.first['c'] as int?) ?? 0) == 0;
+      if (pristine) {
+        // v1/v2/v3 pristine demo library: re-seed once with the latest
+        // Pharmacopoeia-corrected data, now including v4 processed products
+        // and region/species variants as their own rows.
+        await _resetDemoTablesAndSeed(executor);
+      } else if (previousVersion < 2) {
+        // v1 databases with user content: keep all user herbs; add the
+        // built-in formulas and the v4 variant rows by name (no fixed ids).
         final raw = await rootBundle.loadString('assets/seed/seed.json');
         final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
         for (final statement in statements) {
-          await executor.runCustom(statement);
+          final trimmed = statement.trimLeft();
+          if (trimmed.startsWith('INSERT INTO formula ') || trimmed.startsWith('INSERT INTO formula_item ')) {
+            await executor.runCustom(statement);
+          }
         }
+        await _loadV4Additions(executor);
+      } else {
+        // v2/v3 database with custom herbs or saved formulas: never reset it.
+        // Add the new variant herbs idempotently by name; user rows and ids
+        // stay intact. The legacy proc rows remain visible as old evidence.
+        await _loadV4Additions(executor);
       }
     }
+  }
+
+  Future<void> _loadSeed(QueryExecutor executor) async {
+    final raw = await rootBundle.loadString('assets/seed/seed.json');
+    final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
+    for (final statement in statements) {
+      await executor.runCustom(statement);
+    }
+  }
+
+  Future<void> _loadV4Additions(QueryExecutor executor) async {
+    final raw = await rootBundle.loadString('assets/seed/v4_additions.json');
+    final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
+    for (final statement in statements) {
+      await executor.runCustom(statement);
+    }
+  }
+
+  Future<void> _resetDemoTablesAndSeed(QueryExecutor executor) async {
+    const tables = <String>[
+      'formula_item', 'formula', 'herb_rel', 'guiding', 'herb_bingji', 'herb_tag',
+      'herb_locus', 'herb_effect', 'herb_proc', 'herb_alias', 'herb', 'effect_dict',
+      'bingji_dict', 'tag_dict', 'meridian_map', 'ref',
+    ];
+    for (final table in tables) {
+      await executor.runCustom('DELETE FROM $table');
+    }
+    await executor.runCustom('DELETE FROM herb_fts');
+    await _loadSeed(executor);
   }
 }

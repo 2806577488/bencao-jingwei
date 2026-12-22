@@ -54,7 +54,7 @@ void main() {
 
     expect(await repo.search(HerbFilter(loci: {'sanjiao': {'中焦'}})), isEmpty);
     final stats = await repo.stats();
-    expect(stats.herbs, 403);
+    expect(stats.herbs, 441);
   });
 
   test('别名合并、缺功效补录与展开数据抽查', () async {
@@ -64,7 +64,7 @@ void main() {
     final huomaren = await herbNamed('火麻仁');
     expect(huomaren.distinctEffects.map((e) => e.label), contains('润肠通便'));
     expect(huomaren.distinctEffects.single.lv, 0); // 新补录功效不冒充已分级
-    expect((await repo.effectDict()).length, 577);
+    expect((await repo.effectDict()).length, 583);
     expect((await repo.search(HerbFilter(query: '萆薢'))).single.nameCn, '萆薢');
   });
 
@@ -182,12 +182,16 @@ void main() {
     all = await repo.listFormulas();
     expect(all.length, 28);
     expect(all.any((f) => f.name == '左金丸测试加减（改）'), isFalse);
-    expect((await repo.stats()).herbs, 403);
+    expect((await repo.stats()).herbs, 441);
   });
 
-  test('药类索引：补气药 15 味（含太子参，不含茯苓/苍术/陈皮）', () async {
+  test('药类索引：补气药 19 味（含太子参与炮制分列，不含茯苓/苍术/陈皮）', () async {
     final qiTonic = kHerbSections.entries.where((e) => e.value == '补气药').map((e) => e.key).toSet();
-    expect(qiTonic, {'人参', '西洋参', '党参', '太子参', '黄芪', '白术', '山药', '白扁豆', '甘草', '大枣', '刺五加', '红景天', '沙棘', '饴糖', '蜂蜜'});
+    expect(qiTonic, {
+      '人参', '西洋参', '党参', '太子参', '黄芪', '白术', '山药', '白扁豆', '甘草', '大枣', '刺五加', '红景天', '沙棘', '饴糖', '蜂蜜',
+      // v4: 炮制品作为独立条目也继承原药材的药类，可被“按药类找”筛到.
+      '炙甘草', '炙黄芪', '麸炒白术', '炒白扁豆',
+    });
     expect(qiTonic, isNot(contains('茯苓')));
     expect(qiTonic, isNot(contains('苍术')));
     expect(kHerbSections['陈皮'], isNot('补气药'));
@@ -211,15 +215,23 @@ void main() {
     expect(baizhi.guides.map((g) => g.destination), contains('胃'));
   });
 
-  test('何首乌：药典未列小毒（不覆盖毒性字段）；肝损伤提示独立保留，生/制分项在', () async {
+  test('何首乌与制何首乌分列：各自药典功效；不列毒性，但肝损伤提示随同组保留', () async {
     final h = await herbNamed('何首乌');
+    final z = await herbNamed('制何首乌');
     expect(h.duLabels, ['无毒']);
     expect(h.qiLabels, ['温']);
     expect(h.weiLabels.toSet(), {'苦', '甘', '涩'});
     expect(h.organs.toSet(), {'肝', '心', '肾'});
-    expect(h.indicationRaw, contains('生何首乌：疮痈'));
-    expect(h.indicationRaw, contains('制何首乌：血虚萎黄'));
-    expect(h.procs.map((p) => p.name), containsAll(['生何首乌', '制何首乌']));
+    expect(h.effectRaw, '解毒，消痈，截疟，润肠通便');
+    expect(h.indicationRaw, contains('疮痈'));
+    expect(h.indicationRaw, isNot(contains('制何首乌')));
+    expect(h.procs, isEmpty);
+    expect(z.isProcessedVariant, isTrue);
+    expect(z.parentName, '何首乌');
+    expect(z.effectRaw, contains('补肝肾'));
+    expect(z.indicationRaw, contains('血虚萎黄'));
+    expect(safetyNoteForHerb(z.nameCn, z.parentName), contains('肝损伤'));
+    expect(safetyNoteForHerb('何首乌'), same(kHerbSafetyNotes['何首乌']));
     expect(kHerbSafetyNotes['何首乌'], contains('肝损伤'));
     expect(kHerbSafetyNotes['何首乌'], contains('制何首乌'));
     expect(kHerbSafetyNotes['何首乌'], contains('药典'));

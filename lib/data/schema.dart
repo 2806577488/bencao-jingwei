@@ -10,7 +10,13 @@
 /// in AppDatabase.beforeOpen so the corrected Pharmacopoeia facts replace the
 /// previous textbook facts.  Databases with custom herbs or formulas are left
 /// untouched and can opt in through 文献与字典 → 恢复示例库.
-const int kSchemaVersion = 3;
+///
+/// v4 promotes processed products and region/species variants to first-class
+/// `herb` rows.  `parent_id` groups related entries, `variant_kind` is one of
+/// base / processed / origin and `variant_note` explains the difference.  The
+/// legacy `herb_proc` table is kept for compatibility, but built-in data no
+/// longer stores per-proc attributes there.
+const int kSchemaVersion = 4;
 
 const List<String> schemaV1Statements = [
   '''
@@ -234,3 +240,14 @@ CREATE TABLE formula_item (
 
 /// v3: no schema change, data refresh marker only.
 const List<String> schemaV3Statements = <String>[];
+
+/// v4: first-class processed products and region/species variants.
+/// These ALTERs also run for a fresh database right after v1/v2 are created
+/// (the v1 herb table above is kept byte-for-byte compatible with old DBs).
+const List<String> schemaV4Statements = [
+  'ALTER TABLE herb ADD COLUMN parent_id INTEGER REFERENCES herb(id) ON DELETE SET NULL',
+  "ALTER TABLE herb ADD COLUMN variant_kind TEXT NOT NULL DEFAULT 'base'",
+  'ALTER TABLE herb ADD COLUMN variant_note TEXT',
+  'CREATE INDEX IF NOT EXISTS ix_herb_parent ON herb(parent_id)',
+  'CREATE INDEX IF NOT EXISTS ix_herb_variant_kind ON herb(variant_kind)',
+];

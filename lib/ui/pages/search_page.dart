@@ -1045,6 +1045,7 @@ class _ResultCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(herb.nameCn, style: serifStyle(size: compact ? 21 : 23, height: 1.3)),
+                        if (herb.isVariant) VariantBadge(herb: herb, fontSize: 10.5),
                         if (herb.latin != null)
                           Text(herb.latin!, maxLines: 1, overflow: TextOverflow.ellipsis,
                               style: sansStyle(size: 11.5, color: AppColors.textMuted, height: 1.4).copyWith(fontStyle: FontStyle.italic)),
@@ -1060,7 +1061,7 @@ class _ResultCard extends StatelessWidget {
               const SizedBox(width: 8),
               if (herb.hasGuide)
                 Tooltip(
-                  message: herb.guides.map((g) => '${g.roleLabel}：${g.destination}').toSet().join('\n'),
+                  message: herb.ownGuides.map((g) => '${g.roleLabel}：${g.destination}').toSet().join('\n'),
                   child: const TagBadge(
                     label: '有引导记载',
                     icon: Icons.alt_route_rounded,

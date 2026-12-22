@@ -36,11 +36,16 @@ def main() -> None:
         "formula", "formula_item",
     )}
     assert counts == {
-        "herb": 403, "herb_proc": 26, "herb_tag": 1468, "herb_locus": 1000, "herb_effect": 1112,
-        "guiding": 8, "herb_rel": 13, "bingji_dict": 25, "herb_bingji": 167, "effect_dict": 577,
-        "tag_dict": 47, "ref": 6, "herb_alias": 214, "meridian_map": 12, "herb_fts": 403,
+        "herb": 441, "herb_proc": 0, "herb_tag": 1605, "herb_locus": 1103, "herb_effect": 1180,
+        "guiding": 8, "herb_rel": 17, "bingji_dict": 25, "herb_bingji": 167, "effect_dict": 583,
+        "tag_dict": 47, "ref": 6, "herb_alias": 228, "meridian_map": 12, "herb_fts": 441,
         "formula": 28, "formula_item": 165,
     }, counts
+    # v4: 38 new first-class variant rows + 2 existing rows relinked into a
+    # family (干姜 → 生姜, 熟地黄 → 生地黄) = 40 separately selectable variants.
+    kinds = dict(con.execute("SELECT variant_kind, COUNT(*) FROM herb GROUP BY variant_kind").fetchall())
+    assert kinds == {"base": 401, "processed": 35, "origin": 5}, kinds
+    assert names(con, "SELECT name_cn FROM herb WHERE variant_kind <> 'base' AND parent_id IS NULL") == []
     tables = names(con, """
         SELECT name FROM sqlite_master
         WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'herb_fts_%'
@@ -65,7 +70,8 @@ def main() -> None:
           AND EXISTS (SELECT 1 FROM herb_locus l WHERE l.herb_id=h.id AND l.sys='jingluo' AND l.code='肺')
         ORDER BY h.id
     """)
-    assert len(qingre_lung) == 53 and {"黄芩", "鱼腥草", "地骨皮", "桑叶"} <= set(qingre_lung), qingre_lung
+    # v4 adds two separate 天南星-processed rows that also match 清热 + 归肺.
+    assert len(qingre_lung) == 55 and {"黄芩", "鱼腥草", "地骨皮", "桑叶", "制天南星", "胆南星"} <= set(qingre_lung), qingre_lung
 
     # 反佐：温燥 + 与黄芩共同归经（交集非空），共 8 味。
     warm_dry = names(con, """
@@ -109,7 +115,8 @@ def main() -> None:
           AND EXISTS (SELECT 1 FROM herb_effect e JOIN effect_dict d ON d.code=e.code WHERE e.herb_id=h.id AND d.cat='安神')
         ORDER BY h.id
     """)
-    assert len(upper_heart) == 22 and {"酸枣仁", "柏子仁", "远志", "合欢皮", "龙骨"} <= set(upper_heart), upper_heart
+    # v4: 南五味子 is now a separate herb row and also matches.
+    assert len(upper_heart) == 23 and {"酸枣仁", "柏子仁", "远志", "合欢皮", "龙骨", "南五味子"} <= set(upper_heart), upper_heart
 
     # 引导关系独立于归经：能引药到肺的，按“靶向肺”或“方向型上行”合并两类记录。
     guides_to_lung = names(con, """
@@ -127,15 +134,31 @@ def main() -> None:
         FROM herb_rel r JOIN herb ha ON ha.id=r.a_id JOIN herb hb ON hb.id=r.b_id
         WHERE r.rel='fan' AND (r.a_id=(SELECT id FROM herb WHERE name_cn='附子') OR r.b_id=(SELECT id FROM herb WHERE name_cn='附子'))
     """)
-    assert set(fan_with_fuzi) == {"半夏", "瓜蒌", "川贝母", "浙贝母"}, fan_with_fuzi
+    assert set(fan_with_fuzi) == {"半夏", "清半夏", "姜半夏", "法半夏", "瓜蒌", "川贝母", "浙贝母"}, fan_with_fuzi
     assert "半夏" in warm_dry  # 半夏本身符合温燥 + 与附子同经；因此安全过滤确实有实际作用
-    # 干姜: 药材整体“能走能守”；炮姜: 分项“守而不走”且有分项功效“温经止血”。
+    # v4: 干姜、炮姜 are separate herb rows. 干姜 keeps its own 能走能守；
+    # 炮姜 is selected by its own id and has 守而不走 + 温经止血.
     gj = con.execute("SELECT proc_id FROM herb_tag WHERE herb_id=(SELECT id FROM herb WHERE name_cn='干姜') AND code='zoushou_neng_zou_neng_shou'").fetchone()
-    assert gj is not None and gj[0] is not None
+    assert gj is not None and gj[0] is None
     assert names(con, """
-        SELECT p.proc_name FROM herb_tag t JOIN tag_dict d ON d.code=t.code JOIN herb_proc p ON p.id=t.proc_id
-        WHERE t.herb_id=(SELECT id FROM herb WHERE name_cn='干姜') AND d.cat='zoushou' AND d.label='守而不走'
-    """) == ["炮姜"]
+        SELECT d.label FROM herb_tag t JOIN tag_dict d ON d.code=t.code JOIN herb h ON h.id=t.herb_id
+        WHERE h.name_cn='炮姜' AND d.cat='zoushou'
+    """) == ["守而不走"]
+    assert set(names(con, """
+        SELECT d.label FROM herb_effect e JOIN effect_dict d ON d.code=e.code JOIN herb h ON h.id=e.herb_id
+        WHERE h.name_cn='炮姜'
+    """)) == {"温经止血", "温中止痛"}
+    # Distinct processed products of the same base do not share an id.
+    assert con.execute("SELECT COUNT(DISTINCT id) FROM herb WHERE name_cn IN ('蜜麻黄','酒大黄','熟大黄','大黄炭')").fetchone()[0] == 4
+    # Region/species variants are first-class, with their own effects.
+    assert set(names(con, """
+        SELECT d.label FROM herb_effect e JOIN effect_dict d ON d.code=e.code
+        WHERE e.herb_id=(SELECT id FROM herb WHERE name_cn='川牛膝')
+    """)) == {"逐瘀通经", "通利关节", "利尿通淋"}
+    assert set(names(con, """
+        SELECT d.label FROM herb_effect e JOIN effect_dict d ON d.code=e.code
+        WHERE e.herb_id=(SELECT id FROM herb WHERE name_cn='牛膝')
+    """)) == {"逐瘀通经", "补肝肾", "强筋骨", "利尿通淋", "引血下行"}
     # FTS5 trigram is maintained by triggers; queries shorter than 3 chars must fall back to LIKE (app rule).
     hits = names(con, "SELECT herb_id FROM herb_fts WHERE herb_fts MATCH ?", ('"肺热咳"',))
     assert hits, "trigram FTS should index 3+ character phrases"

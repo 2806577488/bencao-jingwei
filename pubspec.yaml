@@ -1,7 +1,7 @@
 name: bencao_jingwei
 description: "本草经纬：以三焦、脏腑、经脉、药性与功效组合检索的本地中医方药知识库。"
 publish_to: 'none'
-version: 1.3.0+5
+version: 1.4.0+6
 
 environment:
   sdk: ^3.14.3
@@ -22,6 +22,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/seed/seed.json
+    - assets/seed/v4_additions.json
   fonts:
     - family: NotoSerifSC
       fonts:

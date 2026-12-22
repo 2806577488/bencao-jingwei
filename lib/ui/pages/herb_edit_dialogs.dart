@@ -11,8 +11,11 @@ import '../widgets/common.dart';
 // Public entry points
 // -----------------------------------------------------------------------------
 
-Future<int?> showHerbBasicDialog(BuildContext context, {HerbData? herb}) {
-  return showDialog<int>(context: context, builder: (_) => _HerbBasicDialog(herb: herb));
+Future<int?> showHerbBasicDialog(BuildContext context, {HerbData? herb, HerbData? presetParent}) {
+  return showDialog<int>(
+    context: context,
+    builder: (_) => _HerbBasicDialog(herb: herb, presetParent: presetParent),
+  );
 }
 
 Future<bool> showProcDialog(BuildContext context, {required HerbData herb}) async {
@@ -269,8 +272,9 @@ String _cleanError(Object error) => error is RepositoryException ? error.message
 // -----------------------------------------------------------------------------
 
 class _HerbBasicDialog extends StatefulWidget {
-  const _HerbBasicDialog({this.herb});
+  const _HerbBasicDialog({this.herb, this.presetParent});
   final HerbData? herb;
+  final HerbData? presetParent;
 
   @override
   State<_HerbBasicDialog> createState() => _HerbBasicDialogState();
@@ -284,6 +288,10 @@ class _HerbBasicDialogState extends State<_HerbBasicDialog> {
   late final TextEditingController _aliases;
   late final TextEditingController _effectRaw;
   late final TextEditingController _indicationRaw;
+  late final TextEditingController _variantNote;
+  List<HerbData> _parents = [];
+  String _variantKind = 'base';
+  int? _parentId;
   late int _isGuide;
   bool _saving = false;
   String? _error;
@@ -299,12 +307,34 @@ class _HerbBasicDialogState extends State<_HerbBasicDialog> {
     _aliases = TextEditingController(text: h?.aliases.join('、') ?? '');
     _effectRaw = TextEditingController(text: h?.effectRaw ?? '');
     _indicationRaw = TextEditingController(text: h?.indicationRaw ?? '');
+    _variantKind = h?.variantKind ?? (widget.presetParent != null ? 'processed' : 'base');
+    _parentId = h?.parentId ?? widget.presetParent?.id;
+    _variantNote = TextEditingController(text: h?.variantNote ?? '');
+    if (widget.presetParent != null) _parents = [widget.presetParent!];
     _isGuide = h?.isGuide == null ? -1 : h!.isGuide!;
+    _loadParents();
+  }
+
+  Future<void> _loadParents() async {
+    try {
+      final all = await appState.repo.allHerbs();
+      if (!mounted) return;
+      setState(() {
+        _parents = all.where((p) => p.id != widget.herb?.id).toList();
+        if (_parentId != null && !_parents.any((p) => p.id == _parentId)) {
+          final preset = widget.presetParent;
+          if (preset != null && preset.id == _parentId) _parents.add(preset);
+        }
+      });
+    } catch (_) {
+      // The dialog can still be saved without the optional parent list; the
+      // repository reports real persistence errors.
+    }
   }
 
   @override
   void dispose() {
-    for (final c in [_name, _latin, _family, _part, _aliases, _effectRaw, _indicationRaw]) {
+    for (final c in [_name, _latin, _family, _part, _aliases, _effectRaw, _indicationRaw, _variantNote]) {
       c.dispose();
     }
     super.dispose();
@@ -317,6 +347,13 @@ class _HerbBasicDialogState extends State<_HerbBasicDialog> {
       _error = null;
     });
     try {
+      if (_variantKind != 'base' && _parentId == null) {
+        setState(() {
+          _saving = false;
+          _error = '请选择同组归属药材：炮制品归到原药材，地域/品种归到同组对照药材。';
+        });
+        return;
+      }
       final input = HerbBasicInput(
         nameCn: _name.text,
         latin: _latin.text,
@@ -326,6 +363,9 @@ class _HerbBasicDialogState extends State<_HerbBasicDialog> {
         isGuide: _isGuide == -1 ? null : _isGuide,
         effectRaw: _effectRaw.text,
         indicationRaw: _indicationRaw.text,
+        parentId: _variantKind == 'base' ? null : _parentId,
+        variantKind: _variantKind,
+        variantNote: _variantKind == 'base' ? null : _variantNote.text,
       );
       final int id;
       if (widget.herb == null) {
@@ -366,6 +406,63 @@ class _HerbBasicDialogState extends State<_HerbBasicDialog> {
         ),
         _gap(12),
         TextField(controller: _aliases, decoration: const InputDecoration(labelText: '别名', hintText: '用顿号或逗号分隔，例如：枯芩、条芩')),
+        _gap(12),
+        Text('分组与分列（炮制品 / 地域、品种）', style: sansStyle(size: 12.5, weight: FontWeight.w600, color: AppColors.textSoft)),
+        const SizedBox(height: 5),
+        Text(
+          '炮制品和不同地域/基原品种各有自己的性味功效，建议建成独立药材并归到同组；这样在药材库、检索和配药台里都能单独选择。',
+          style: sansStyle(size: 11.3, color: AppColors.textFaint, height: 1.55),
+        ),
+        _gap(10),
+        DropdownButtonFormField<String>(
+          key: ValueKey('variant_kind_$_variantKind'),
+          initialValue: _variantKind,
+          isExpanded: true,
+          dropdownColor: AppColors.paperLight,
+          borderRadius: BorderRadius.circular(14),
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+          decoration: const InputDecoration(labelText: '条目类型'),
+          items: const [
+            DropdownMenuItem(value: 'base', child: Text('独立药材 / 本品（不归组）')),
+            DropdownMenuItem(value: 'processed', child: Text('炮制品（同组归属到原药材）')),
+            DropdownMenuItem(value: 'origin', child: Text('地域 / 品种（同组对照）')),
+          ],
+          onChanged: (v) => setState(() => _variantKind = v ?? 'base'),
+        ),
+        if (_variantKind != 'base') ...[
+          _gap(12),
+          DropdownButtonFormField<int>(
+            key: ValueKey('variant_parent_${_parents.length}_${_parentId ?? 0}'),
+            initialValue: _parents.any((p) => p.id == _parentId) ? _parentId : 0,
+            isExpanded: true,
+            dropdownColor: AppColors.paperLight,
+            borderRadius: BorderRadius.circular(14),
+            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+            decoration: const InputDecoration(labelText: '同组归属药材 *'),
+            items: [
+              const DropdownMenuItem(value: 0, child: Text('请选择（必选）')),
+              for (final p in _parents)
+                DropdownMenuItem(
+                  value: p.id,
+                  child: Text(
+                    '${p.nameCn}${p.isVariant ? '（${p.variantKindLabel}）' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (v) => setState(() => _parentId = (v == null || v == 0) ? null : v),
+          ),
+          _gap(12),
+          TextField(
+            controller: _variantNote,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: '分列说明（与同组药材的功效差异）',
+              hintText: '例如：蜜炙后偏润肺止咳，与麻黄发汗解表侧重不同；附出处。',
+            ),
+          ),
+        ],
         _gap(12),
         DropdownButtonFormField<int>(
           initialValue: _isGuide,

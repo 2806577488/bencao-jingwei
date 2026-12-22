@@ -242,6 +242,10 @@ class HerbData {
     List<GuidingLink>? guides,
     List<ProcInfo>? procs,
     List<RelationLink>? relations,
+    this.parentId,
+    this.parentName,
+    this.variantKind = 'base',
+    this.variantNote,
   })  : aliases = aliases ?? const [],
         tags = tags ?? const [],
         loci = loci ?? const [],
@@ -267,29 +271,55 @@ class HerbData {
   final List<GuidingLink> guides;
   final List<ProcInfo> procs;
   final List<RelationLink> relations;
+  /// Same-family parent: e.g. 炙甘草 → 甘草, 川牛膝 → 牛膝.
+  final int? parentId;
+  final String? parentName;
+  /// 'base' = independently entered herb, 'processed' = 炮制品,
+  /// 'origin' = different region/species source.
+  final String variantKind;
+  /// Human-readable explanation of how this row differs from its parent.
+  final String? variantNote;
 
-  List<String> labelsInTag(String cat) => uniqueStrings(tags.where((t) => t.cat == cat).map((t) => t.label));
-  List<TagLink> linksInTag(String cat) => tags.where((t) => t.cat == cat).toList();
+  bool get isVariant => variantKind != 'base';
+  bool get isProcessedVariant => variantKind == 'processed';
+  bool get isOriginVariant => variantKind == 'origin';
+  String get variantKindLabel => switch (variantKind) {
+        'processed' => '炮制品',
+        'origin' => '地域/品种',
+        _ => '',
+      };
+
+  // The legacy proc_id dimension is superseded by separate herb rows.  Only
+  // herb-level rows feed the profile used by search, picker and composer, so
+  // old proc-scoped rows in an upgraded database can never bleed into the
+  // base herb's displayed 性味 / 功效 again.
+  Iterable<TagLink> get ownTags => tags.where((t) => t.procId == null);
+  Iterable<LocusLink> get ownLoci => loci.where((l) => l.procId == null);
+  Iterable<EffectLink> get ownEffects => effects.where((e) => e.procId == null);
+  Iterable<GuidingLink> get ownGuides => guides.where((g) => g.procId == null);
+
+  List<String> labelsInTag(String cat) => uniqueStrings(ownTags.where((t) => t.cat == cat).map((t) => t.label));
+  List<TagLink> linksInTag(String cat) => ownTags.where((t) => t.cat == cat).toList();
 
   List<String> get qiLabels => labelsInTag('qi');
   List<String> get weiLabels => labelsInTag('wei');
   List<String> get duLabels => labelsInTag('du');
 
-  List<String> codesInLocus(String sys) => uniqueStrings(loci.where((l) => l.sys == sys).map((l) => l.code));
-  List<LocusLink> linksInLocus(String sys) => loci.where((l) => l.sys == sys).toList();
+  List<String> codesInLocus(String sys) => uniqueStrings(ownLoci.where((l) => l.sys == sys).map((l) => l.code));
+  List<LocusLink> linksInLocus(String sys) => ownLoci.where((l) => l.sys == sys).toList();
   List<String> get organs => codesInLocus('jingluo');
   List<String> get sanjiao => codesInLocus('sanjiao');
 
-  List<String> get effectCats => uniqueStrings(effects.map((e) => e.cat));
+  List<String> get effectCats => uniqueStrings(ownEffects.map((e) => e.cat));
   List<String> get bingjiLabels => uniqueStrings(bingji.map((b) => b.label));
-  List<String> get guideRoleLabels => uniqueStrings(guides.map((g) => g.roleLabel));
-  bool get hasGuide => guides.isNotEmpty;
+  List<String> get guideRoleLabels => uniqueStrings(ownGuides.map((g) => g.roleLabel));
+  bool get hasGuide => ownGuides.isNotEmpty;
 
   /// Distinct effects, keeping the highest level when several evidence rows
   /// (e.g. different sources or processed products) exist for the same code.
   List<EffectLink> get distinctEffects {
     final byCode = <String, EffectLink>{};
-    for (final e in effects) {
+    for (final e in ownEffects) {
       final old = byCode[e.code];
       if (old == null || e.lv > old.lv) byCode[e.code] = e;
     }
@@ -333,16 +363,16 @@ class HerbData {
       byId.putIfAbsent(id, () => SourceRef(id: id, title: title, author: author, era: era, note: note));
     }
 
-    for (final t in tags) {
+    for (final t in ownTags) {
       add(t.refId, t.refTitle);
     }
-    for (final l in loci) {
+    for (final l in ownLoci) {
       add(l.refId, l.refTitle);
     }
-    for (final e in effects) {
+    for (final e in ownEffects) {
       add(e.refId, e.refTitle);
     }
-    for (final g in guides) {
+    for (final g in ownGuides) {
       add(g.refId, g.refTitle);
     }
     for (final r in relations) {
@@ -509,6 +539,7 @@ class HerbFilter {
 class DashboardStats {
   const DashboardStats({
     required this.herbs,
+    this.variants = 0,
     required this.effectTerms,
     required this.effectLinks,
     required this.propertyLinks,
@@ -518,6 +549,8 @@ class DashboardStats {
   });
 
   final int herbs;
+  /// Number of processed/origin rows that are separately selectable variant herbs.
+  final int variants;
   final int effectTerms;
   final int effectLinks;
   final int propertyLinks;
@@ -727,6 +760,9 @@ class HerbBasicInput {
     this.isGuide,
     this.effectRaw,
     this.indicationRaw,
+    this.parentId,
+    this.variantKind = 'base',
+    this.variantNote,
   });
 
   final String nameCn;
@@ -737,6 +773,9 @@ class HerbBasicInput {
   final int? isGuide;
   final String? effectRaw;
   final String? indicationRaw;
+  final int? parentId;
+  final String variantKind;
+  final String? variantNote;
 }
 
 String? cleanNullable(String? value) {

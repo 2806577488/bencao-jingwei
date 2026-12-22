@@ -1,6 +1,7 @@
 -- 本草经纬 SQLite schema（与 lib/data/schema.dart 保持同步，由 tool/build_seed.py 生成）
 -- v1: 14 张普通表 + herb_fts 虚拟表 + v_meridian 视图 + 3 个 FTS 同步触发器
 -- v2: + formula / formula_item（方剂库与配药台）
+-- v4: herb.parent_id / variant_kind / variant_note（炮制品与地域品种独立成条）
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE ref (
@@ -229,3 +230,13 @@ CREATE TABLE formula_item (
 CREATE INDEX ix_formula_item_formula ON formula_item(formula_id);
 
 CREATE INDEX ix_formula_item_herb ON formula_item(herb_id);
+
+ALTER TABLE herb ADD COLUMN parent_id INTEGER REFERENCES herb(id) ON DELETE SET NULL;
+
+ALTER TABLE herb ADD COLUMN variant_kind TEXT NOT NULL DEFAULT 'base';
+
+ALTER TABLE herb ADD COLUMN variant_note TEXT;
+
+CREATE INDEX IF NOT EXISTS ix_herb_parent ON herb(parent_id);
+
+CREATE INDEX IF NOT EXISTS ix_herb_variant_kind ON herb(variant_kind);

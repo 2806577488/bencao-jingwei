@@ -538,6 +538,7 @@ class _ComposerPageState extends State<ComposerPage> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(item.herbName, style: serifStyle(size: 19, height: 1.3)),
+                          if (herb?.isVariant ?? false) VariantBadge(herb: herb!, fontSize: 10),
                           if (item.doseText.trim().isNotEmpty)
                             Text(item.doseText.trim(), style: sansStyle(size: 12, color: AppColors.textMuted, height: 1.4)),
                           if (herb == null)
@@ -546,7 +547,7 @@ class _ComposerPageState extends State<ComposerPage> {
                             TagBadge(label: herb.duLabels.join('、'), background: AppColors.dangerSoft, foreground: AppColors.danger, fontSize: 10, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                           if (herb?.hasGuide ?? false)
                             const TagBadge(label: '引经', icon: Icons.alt_route_rounded, background: AppColors.jadeSoft, foreground: AppColors.jade, fontSize: 10, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-                          if (herb != null && kHerbSafetyNotes.containsKey(herb.nameCn))
+                          if (herb != null && safetyNoteForHerb(herb.nameCn, herb.parentName) != null)
                             const TagBadge(label: '肝损伤风险', icon: Icons.warning_amber_rounded, background: AppColors.dangerSoft, foreground: AppColors.danger, fontSize: 10, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                         ],
                       ),
@@ -654,10 +655,11 @@ class _ComposerPageState extends State<ComposerPage> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(herb.nameCn, style: serifStyle(size: 21, height: 1.3)),
+                          VariantBadge(herb: herb, fontSize: 10.3),
                           FormulaRoleBadge(role: item.role, size: 23),
                           if (herb.hasGuide)
                             const TagBadge(label: '有引经记载', icon: Icons.alt_route_rounded, background: AppColors.jadeSoft, foreground: AppColors.jade, fontSize: 10.3, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-                          if (kHerbSafetyNotes.containsKey(herb.nameCn))
+                          if (safetyNoteForHerb(herb.nameCn, herb.parentName) != null)
                             const TagBadge(label: '肝损伤风险', icon: Icons.warning_amber_rounded, background: AppColors.dangerSoft, foreground: AppColors.danger, fontSize: 10.3, padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                           if (herb.duLabels.any((d) => d != '无毒'))
                             TagBadge(label: herb.duLabels.join('、'), background: AppColors.dangerSoft, foreground: AppColors.danger, fontSize: 10.3, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
@@ -668,6 +670,13 @@ class _ComposerPageState extends State<ComposerPage> {
                         '${[...herb.qiLabels, ...herb.weiLabels].join('、')}${herb.organs.isEmpty ? '' : ' · 归 ${herb.organs.join('、')} 经'}',
                         style: sansStyle(size: 12.2, color: AppColors.textSoft, height: 1.55),
                       ),
+                      if (herb.isVariant && herb.variantNote != null && herb.variantNote!.isNotEmpty) ...[
+                        const SizedBox(height: 5),
+                        Text(
+                          '${herb.variantKindLabel}${herb.parentName == null ? '' : ' · 同组 ${herb.parentName}'}：${herb.variantNote!}',
+                          style: sansStyle(size: 11.3, color: AppColors.textMuted, height: 1.6),
+                        ),
+                      ],
                       if (item.doseText.trim().isNotEmpty)
                         Text('本稿用量：${item.doseText.trim()}', style: sansStyle(size: 11.5, color: AppColors.textMuted, height: 1.5)),
                     ],
@@ -711,10 +720,10 @@ class _ComposerPageState extends State<ComposerPage> {
             ),
             const SizedBox(height: 10),
             _buildGuideBlock(herb),
-            if (kHerbSafetyNotes[herb.nameCn] != null) ...[
+            if (safetyNoteForHerb(herb.nameCn, herb.parentName) != null) ...[
               const SizedBox(height: 10),
               InfoNote(
-                text: kHerbSafetyNotes[herb.nameCn]!,
+                text: safetyNoteForHerb(herb.nameCn, herb.parentName)!,
                 color: AppColors.dangerSoft,
                 iconColor: AppColors.danger,
                 icon: Icons.gpp_maybe_outlined,
@@ -752,7 +761,7 @@ class _ComposerPageState extends State<ComposerPage> {
   }
 
   Widget _buildGuideBlock(HerbData herb) {
-    final guides = herb.guides;
+    final guides = herb.ownGuides.toList();
     final has = guides.isNotEmpty;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -879,7 +888,7 @@ class _ComposerPageState extends State<ComposerPage> {
     final conflicts = _findConflicts(draft);
     final guideTags = <String>{};
     for (final h in linked) {
-      for (final g in h.guides) {
+      for (final g in h.ownGuides) {
         String suffix = '';
         if (g.kind == 'jingluo' && g.target != null) {
           suffix = ' · ${g.target}';

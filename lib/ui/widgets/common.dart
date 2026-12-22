@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/catalog.dart';
+import '../../data/models.dart';
 import '../theme.dart';
 
 EdgeInsets pagePadding(BuildContext context) {
@@ -119,6 +120,36 @@ class TagBadge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small, consistent marker that says this is a separately selectable
+/// processed product or regional/species variant (not the base herb).
+class VariantBadge extends StatelessWidget {
+  const VariantBadge({super.key, required this.herb, this.fontSize = 10.5});
+
+  final HerbData herb;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!herb.isVariant) return const SizedBox.shrink();
+    final processed = herb.isProcessedVariant;
+    return Tooltip(
+      message: [
+        herb.variantKindLabel,
+        if (herb.parentName != null) '同组：${herb.parentName}',
+        if (herb.variantNote != null && herb.variantNote!.isNotEmpty) herb.variantNote!,
+      ].join(' · '),
+      child: TagBadge(
+        label: herb.variantKindLabel,
+        icon: processed ? Icons.layers_outlined : Icons.public_outlined,
+        background: processed ? AppColors.jadeSoft : AppColors.amberSoft,
+        foreground: processed ? AppColors.jade : AppColors.amber,
+        fontSize: fontSize,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       ),
     );
   }
