@@ -34,6 +34,51 @@ NEW_EFFECT_CATS = {
     "清上焦血分热毒": "清热",
     "温中化痰": "化痰止咳",
     "消食导滞": "消食",
+    "温肾暖脾": "温里",
+    "益气摄血": "补虚",
+    "散结消瘿": "清热",
+}
+
+# The third-party extraction of the 42 Pharmacopoeia-unmatched herbs had five
+# rows with the wrong herb's content (e.g. 饴糖 was actually 沙棘).  Replace
+# those rows with standard 中药学 content; these are editorial corrections,
+# not Pharmacopoeia facts (still ref 1, no claim of being 药典-verified).
+UNMATCHED_CORRECTIONS = {
+    "饴糖": {
+        "qi": "温", "wei": ["甘"], "du": "无毒", "meridian": ["脾", "胃", "肺"],
+        "effects": ["补中益气", "缓急止痛", "润肺止咳"],
+        "raw": "补中益气，缓急止痛，润肺止咳",
+        "indications": "用于脾胃虚寒，脘腹疼痛，肺燥咳嗽。",
+        "aliases": ["胶饴", "麦芽糖"],
+    },
+    "黄药子": {
+        "qi": "寒", "wei": ["苦"], "du": "有毒", "meridian": ["肺", "肝", "心"],
+        "effects": ["散结消瘿", "清热解毒", "凉血止血"],
+        "raw": "散结消瘿，清热解毒，凉血止血",
+        "indications": "用于瘿瘤痰核，癥瘕痞块，疮疡肿毒，咽喉肿痛，吐血，衄血，咯血，毒蛇咬伤。",
+        "aliases": ["黄独"],
+    },
+    "胡荽": {
+        "qi": "温", "wei": ["辛"], "du": "无毒", "meridian": ["肺", "脾"],
+        "effects": ["发表透疹", "开胃消食"],
+        "raw": "发表透疹，开胃消食",
+        "indications": "用于麻疹、痘疹透发不畅，食积不消，脘腹胀痛，呕恶。",
+        "aliases": ["芫荽", "香菜"],
+    },
+    "松子仁": {
+        "qi": "温", "wei": ["甘"], "du": "无毒", "meridian": ["肝", "肺", "大肠"],
+        "effects": ["润燥滑肠", "润肺止咳"],
+        "raw": "润燥滑肠，润肺止咳",
+        "indications": "用于肠燥便秘，肺燥干咳。",
+        "aliases": ["海松子"],
+    },
+    "海桐皮": {
+        "qi": "平", "wei": ["苦", "辛"], "du": "无毒", "meridian": ["肝"],
+        "effects": ["祛风湿", "通络止痛", "杀虫止痒"],
+        "raw": "祛风湿，通络止痛，杀虫止痒",
+        "indications": "用于风湿痹痛，腰膝酸痛，疥癣，湿疹。",
+        "aliases": ["刺桐皮"],
+    },
 }
 
 
@@ -155,6 +200,48 @@ PROCESSED_AND_ORIGIN_VARIANTS = [
       effects=["祛风除湿", "温经止痛"], raw="祛风除湿，温经止痛",
       indications="用于风寒湿痹，关节疼痛，心腹冷痛，寒疝作痛及麻醉止痛",
       source_id=57106),
+    # ---- 附子：不同炮制品不是彼此别名，须分别列出 ----
+    V("制附子", "附子", "processed",
+      "处方应付名，指经炮制后的附子饮片，不是生附子，也不是黑顺片、白附片等某一具体规格的别名。药典附子【炮制】项下收载附片（黑顺片、白附片）、淡附片、炮附片；各机构“制附子”所指具体工艺可能不同，调剂与先煎久煎须核对具体规格。",
+      qi="热", wei=["辛", "甘"], du="有毒", meridian=["心", "肾", "脾"],
+      effects=["回阳救逆", "补火助阳", "散寒止痛"], raw="回阳救逆，补火助阳，散寒止痛",
+      indications="用于亡阳虚脱，肢冷脉微，心阳不足，胸痹心痛，虚寒吐泻，脘腹冷痛，肾阳虚衰，阳痿宫冷，阴寒水肿，阳虚外感，寒湿痹痛",
+      source_id=57345),
+    V("黑顺片", "附子", "processed",
+      "附子经胆巴水煮、染色切制而成的黑顺片，药典收载于附子【炮制】附片项下。药典附子饮片总述其回阳救逆、补火助阳、散寒止痛；传统经验与临床综述常将其列为偏于温肾暖脾/温补肾阳，用于脾肾阳虚。仍有毒，须先煎久煎，孕妇慎用。",
+      qi="热", wei=["辛", "甘"], du="有毒", meridian=["心", "肾", "脾"],
+      effects=["回阳救逆", "补火助阳", "散寒止痛", "温肾暖脾"],
+      raw="回阳救逆，补火助阳，散寒止痛；黑顺片偏于温肾暖脾（传统经验与临床综述）",
+      indications="药典附子饮片总述：用于亡阳虚脱，肢冷脉微，心阳不足，胸痹心痛，虚寒吐泻，脘腹冷痛，肾阳虚衰，阳痿宫冷，阴寒水肿，阳虚外感，寒湿痹痛",
+      source_id=57345),
+    V("白附片", "附子", "processed",
+      "附子经胆巴水煮、剥皮切制而成的白附片，药典收载于附子【炮制】附片项下。药典附子饮片总述其回阳救逆、补火助阳、散寒止痛；现代药效与临床综述常认为其强心、耐缺氧作用较强，较多用于回阳救逆，但不能据此自行加大剂量。仍有毒，须先煎久煎。",
+      qi="热", wei=["辛", "甘"], du="有毒", meridian=["心", "肾", "脾"],
+      effects=["回阳救逆", "补火助阳", "散寒止痛"],
+      raw="回阳救逆，补火助阳，散寒止痛；白附片常用于回阳救逆（临床综述）",
+      indications="药典附子饮片总述：用于亡阳虚脱，肢冷脉微，心阳不足，胸痹心痛，虚寒吐泻，脘腹冷痛，肾阳虚衰，阳痿宫冷，阴寒水肿，阳虚外感，寒湿痹痛",
+      source_id=57345),
+    V("炮附片", "附子", "processed",
+      "取附片砂烫至鼓起并微变色的炮附片，药典收载于附子【炮制】项下。药典附子饮片总述其回阳救逆、补火助阳、散寒止痛；传统与临床常以炮附片温肾暖脾、补命门火为胜，现代研究提示其镇痛、抗血栓作用。仍有毒，须先煎久煎。",
+      qi="热", wei=["辛", "甘"], du="有毒", meridian=["心", "肾", "脾"],
+      effects=["回阳救逆", "补火助阳", "散寒止痛", "温肾暖脾"],
+      raw="回阳救逆，补火助阳，散寒止痛；炮附片偏温肾暖脾、补命门火（传统经验）",
+      indications="药典附子饮片总述：用于亡阳虚脱，肢冷脉微，心阳不足，胸痹心痛，虚寒吐泻，脘腹冷痛，肾阳虚衰，阳痿宫冷，阴寒水肿，阳虚外感，寒湿痹痛",
+      source_id=57345),
+    V("淡附片", "附子", "processed",
+      "以盐附子浸漂后与甘草、黑豆同煮切片的淡附片，药典收载于附子【炮制】项下。药典附子饮片总述其回阳救逆、补火助阳、散寒止痛；现代临床综述认为其作用较缓、毒性较低，较多用于回阳救逆。仍有毒，须先煎久煎，不可视为无毒。",
+      qi="热", wei=["辛", "甘"], du="有毒", meridian=["心", "肾", "脾"],
+      effects=["回阳救逆", "补火助阳", "散寒止痛"],
+      raw="回阳救逆，补火助阳，散寒止痛；淡附片作用较缓、较多用于回阳救逆（临床综述）",
+      indications="药典附子饮片总述：用于亡阳虚脱，肢冷脉微，心阳不足，胸痹心痛，虚寒吐泻，脘腹冷痛，肾阳虚衰，阳痿宫冷，阴寒水肿，阳虚外感，寒湿痹痛",
+      source_id=57345),
+    V("红参", "人参", "processed",
+      "人参的蒸制品，药典单列，不是人参的别名。红参性温，药典功能主治为大补元气、复脉固脱、益气摄血；与人参（微温，兼补脾益肺、生津养血、安神益智）不同。不宜与藜芦、五灵脂同用。",
+      qi="温", wei=["甘", "苦"], meridian=["脾", "肺", "心", "肾"],
+      effects=["大补元气", "复脉固脱", "益气摄血"],
+      raw="大补元气，复脉固脱，益气摄血",
+      indications="用于体虚欲脱，肢冷脉微，气不摄血，崩漏下血",
+      source_id=57289),
     V("麸炒白术", "白术", "processed",
       "药典炮制项收载麸炒白术，功能主治同白术条。传统经验认为麸炒后缓和燥性、增强健脾（经验表述，不是药典单列功效）。",
       qi="温", wei=["苦", "甘"], meridian=["脾", "胃"],
@@ -266,7 +353,6 @@ PROCESSED_AND_ORIGIN_VARIANTS = [
 # selectable processed specifications.
 RAW_ALIASES = {
     "麻黄": ["生麻黄"],
-    "附子": ["制附子", "附片"],
     "黄芪": ["生黄芪"],
     "白术": ["生白术"],
     "天南星": ["生天南星"],
@@ -281,6 +367,15 @@ RAW_ALIASES = {
 ALIASES_TO_REMOVE_FROM_PARENT = {
     "木香": ["川木香"],
     "北沙参": ["沙参"],
+    # v1.4 曾误把以下炮制规格写成附子别名；v1.5 起各规格独立成条。
+    "附子": ["制附子", "附片", "黑顺片", "白附片", "炮附片", "淡附片"],
+    # 红参是蒸制后的独立药典品种（性温、益气摄血），不是人参的别名。
+    "人参": ["红参"],
+}
+
+# True synonyms only (same medicine, not a different processing specification).
+ALIAS_ADDITIONS = {
+    "玄参": ["元参"],
 }
 
 # The dried rhizome and the wine-steamed root are pharmacopoeia-listed
@@ -292,6 +387,48 @@ RELINK_EXISTING = {
 }
 
 SAFETY_RELATIONS = {"相反", "十九畏"}
+
+# Expanded 十八反 / 十九畏 matrix for herbs already present in this library.
+# Existing seed only carried a few sample pairs; the full classical pairs among
+# available herbs are added here.  Propagation to same-source variants happens
+# in apply_variants step 5.
+ADDITIONAL_RELATIONS = {
+    "甘草": [
+        ("京大戟", "相反", "十八反：甘草反大戟（通行十八反歌诀）。"),
+        ("海藻", "相反", "十八反：甘草反海藻（通行十八反歌诀）。"),
+        ("芫花", "相反", "十八反：甘草反芫花（通行十八反歌诀）。"),
+    ],
+    "附子": [
+        ("白蔹", "相反", "十八反：乌头反白蔹；附子为乌头子根，通行视为不宜同用（示例）。"),
+        ("白及", "相反", "十八反：乌头反白及；附子为乌头子根，通行视为不宜同用（示例）。"),
+        ("天花粉", "相反", "十八反：乌头反瓜蒌；天花粉为瓜蒌根，通行列入相反（示例）。"),
+    ],
+    "川乌": [
+        ("半夏", "相反", "十八反：乌头反半夏（通行十八反歌诀）。"),
+        ("瓜蒌", "相反", "十八反：乌头反瓜蒌（通行十八反歌诀）。"),
+        ("川贝母", "相反", "十八反：乌头反贝母（通行十八反歌诀）。"),
+        ("浙贝母", "相反", "十八反：乌头反贝母（通行十八反歌诀）。"),
+        ("白蔹", "相反", "十八反：乌头反白蔹（通行十八反歌诀）。"),
+        ("白及", "相反", "十八反：乌头反白及（通行十八反歌诀）。"),
+        ("天花粉", "相反", "十八反：乌头反瓜蒌；天花粉为瓜蒌根，通行列入相反（示例）。"),
+    ],
+    "藜芦": [
+        ("人参", "相反", "十八反：藜芦反人参（诸参辛芍叛藜芦）。"),
+        ("西洋参", "相反", "十八反：诸参反藜芦；西洋参同属参类，按通行歌诀列入（示例）。"),
+        ("党参", "相反", "十八反：诸参反藜芦；党参按通行歌诀列入（示例）。"),
+        ("丹参", "相反", "十八反：藜芦反丹参（诸参辛芍叛藜芦）。"),
+        ("玄参", "相反", "十八反：藜芦反玄参（诸参辛芍叛藜芦）。"),
+        ("苦参", "相反", "十八反：藜芦反苦参（诸参辛芍叛藜芦）。"),
+        ("南沙参", "相反", "十八反：藜芦反沙参（诸参辛芍叛藜芦）。"),
+        ("北沙参", "相反", "十八反：藜芦反沙参（诸参辛芍叛藜芦）。"),
+        ("细辛", "相反", "十八反：藜芦反细辛（诸参辛芍叛藜芦）。"),
+        ("白芍", "相反", "十八反：藜芦反芍药（诸参辛芍叛藜芦）。"),
+        ("赤芍", "相反", "十八反：藜芦反芍药（诸参辛芍叛藜芦）。"),
+    ],
+    "硫黄": [("芒硝", "十九畏", "十九畏：硫黄畏朴硝（芒硝为朴硝精制品，通行列入，示例）。")],
+    "巴豆霜": [("牵牛子", "十九畏", "十九畏：巴豆畏牵牛（示例）。")],
+    "三棱": [("芒硝", "十九畏", "十九畏：牙硝畏三棱（牙硝与芒硝同类，示例）。")],
+}
 
 # Region/species variants are different source plants, so they must not inherit
 # the parent's botanical name / family.  (Processed forms use the same source
@@ -320,6 +457,17 @@ def apply_variants(herbs: list[dict]) -> list[dict]:
     by_name = {h["name"]: h for h in herbs}
     if len(by_name) != len(herbs):
         raise ValueError("duplicate herb names before adding variants")
+
+    # Add the classical contraindication pairs that were missing from the
+    # original demo relation sample (only when both herbs exist here).
+    for a_name, additions in ADDITIONAL_RELATIONS.items():
+        ha = by_name.get(a_name)
+        if ha is None:
+            continue
+        existing = {(o, r) for o, r, *_ in ha.get("rels", [])}
+        for other, rel, quote in additions:
+            if other in by_name and (other, rel) not in existing:
+                ha["rels"].append((other, rel, quote))
 
     # ---- 1. retire the old proc_id dimension in favour of real variant rows
     for h in herbs:
@@ -350,6 +498,13 @@ def apply_variants(herbs: list[dict]) -> list[dict]:
 
     # ---- 2. base aliases and family links ---------------------------------
     for base_name, aliases in RAW_ALIASES.items():
+        h = by_name.get(base_name)
+        if h is None:
+            continue
+        for alias in aliases:
+            if alias != h["name"] and alias not in h["aliases"]:
+                h["aliases"].append(alias)
+    for base_name, aliases in ALIAS_ADDITIONS.items():
         h = by_name.get(base_name)
         if h is None:
             continue
@@ -399,6 +554,35 @@ def apply_variants(herbs: list[dict]) -> list[dict]:
         h["raw"] = raw
         h["indications"] = indications
         h["effects"] = [(label_cat[label], label, 0) for label in labels]
+
+    # Third-party data misattributions corrected for unmatched herbs.
+    for name, fix in UNMATCHED_CORRECTIONS.items():
+        h = by_name.get(name)
+        if h is None:
+            continue
+        h["_qi"] = fix["qi"]
+        h["_wei"] = list(fix["wei"])
+        h["_du"] = fix["du"]
+        h["meridian"] = list(fix["meridian"])
+        h["effects"] = [(label_cat[label], label, 0) for label in fix["effects"]]
+        h["raw"] = fix["raw"]
+        h["indications"] = fix["indications"]
+        for alias in fix.get("aliases", []):
+            if alias != h["name"] and alias not in h["aliases"]:
+                h["aliases"].append(alias)
+        # clear stale properties from the wrong row; base tags are rebuilt
+        # from _qi/_wei/_du, meridians become jingluo locus rows.
+        h["tags"] = []
+        h["bingji"] = []
+        h["loci"] = []
+        h["sanjiao"] = []
+        h["guiding"] = []
+        h["rels"] = []
+        h["procs"] = {}
+        h["_ref_id"] = 1
+        h["_conf"] = "mid"
+        h["_source"] = "curated_correction"
+        h["_audit_status"] = "curated_correction"
 
     # ---- 4. materialise variants in dependency order ----------------------
     pending = list(PROCESSED_AND_ORIGIN_VARIANTS)

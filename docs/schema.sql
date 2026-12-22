@@ -2,6 +2,7 @@
 -- v1: 14 张普通表 + herb_fts 虚拟表 + v_meridian 视图 + 3 个 FTS 同步触发器
 -- v2: + formula / formula_item（方剂库与配药台）
 -- v4: herb.parent_id / variant_kind / variant_note（炮制品与地域品种独立成条）
+-- v5: + formula_derivation（内置方剂的显式派生/类方谱系）
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE ref (
@@ -240,3 +241,24 @@ ALTER TABLE herb ADD COLUMN variant_note TEXT;
 CREATE INDEX IF NOT EXISTS ix_herb_parent ON herb(parent_id);
 
 CREATE INDEX IF NOT EXISTS ix_herb_variant_kind ON herb(variant_kind);
+
+ALTER TABLE herb ADD COLUMN usage_text TEXT;
+
+ALTER TABLE herb ADD COLUMN caution_text TEXT;
+
+ALTER TABLE herb ADD COLUMN du_listed INTEGER;
+
+CREATE TABLE IF NOT EXISTS formula_derivation (
+  id        INTEGER PRIMARY KEY,
+  parent_id INTEGER NOT NULL REFERENCES formula(id) ON DELETE CASCADE,
+  child_id  INTEGER NOT NULL REFERENCES formula(id) ON DELETE CASCADE,
+  relation  TEXT NOT NULL CHECK (relation IN ('add','remove','modify','merge','derive','modern','same')),
+  note      TEXT,
+  source    TEXT,
+  UNIQUE (parent_id, child_id, relation),
+  CHECK (parent_id <> child_id)
+);
+
+CREATE INDEX IF NOT EXISTS ix_formula_derivation_parent ON formula_derivation(parent_id);
+
+CREATE INDEX IF NOT EXISTS ix_formula_derivation_child ON formula_derivation(child_id);

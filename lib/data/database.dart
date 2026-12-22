@@ -153,6 +153,22 @@ class _AppDatabaseUser extends QueryExecutorUser {
           await executor.runCustom(statement);
         }
       }
+      if (version < 5) {
+        // ADDITIVE / IF NOT EXISTS: runs on fresh DBs and on v1-v4 upgrades.
+        // Check herb columns first so re-running with a lowered user_version
+        // or a partially migrated DB is idempotent.
+        final herbColumns = await executor.runSelect('PRAGMA table_info(herb)', const []);
+        final herbNames = {for (final c in herbColumns) c['name'] as String};
+        const extraColumns = ['usage_text', 'caution_text', 'du_listed'];
+        for (var i = 0; i < extraColumns.length; i++) {
+          if (!herbNames.contains(extraColumns[i])) {
+            await executor.runCustom(schemaV5Statements[i]);
+          }
+        }
+        for (final statement in schemaV5Statements.skip(extraColumns.length)) {
+          await executor.runCustom(statement);
+        }
+      }
       await executor.runCustom('PRAGMA user_version = $kSchemaVersion');
     }
     final countRows = await executor.runSelect('SELECT COUNT(*) AS c FROM herb', const []);
@@ -163,32 +179,22 @@ class _AppDatabaseUser extends QueryExecutorUser {
       await _loadSeed(executor);
     } else if (previousVersion < kSchemaVersion) {
       final customRows = await executor.runSelect('SELECT COUNT(*) AS c FROM formula WHERE is_builtin = 0', const []);
-      final extras = await executor.runSelect('SELECT COUNT(*) AS c FROM herb WHERE id > 403', const []);
-      final pristine = herbCount == 403 &&
+      // Old v2/v3 demos have 403 herbs; an old v4 demo has 441 (incl. variants).
+      final oldBuiltinHerbs = previousVersion >= 4 ? 441 : 403;
+      final extras = await executor.runSelect(
+          'SELECT COUNT(*) AS c FROM herb WHERE id > ?', [oldBuiltinHerbs]);
+      final pristine = herbCount == oldBuiltinHerbs &&
           ((customRows.first['c'] as int?) ?? 0) == 0 &&
           ((extras.first['c'] as int?) ?? 0) == 0;
       if (pristine) {
-        // v1/v2/v3 pristine demo library: re-seed once with the latest
-        // Pharmacopoeia-corrected data, now including v4 processed products
-        // and region/species variants as their own rows.
+        // Untouched demo library: re-seed with the latest built-in data.
         await _resetDemoTablesAndSeed(executor);
-      } else if (previousVersion < 2) {
-        // v1 databases with user content: keep all user herbs; add the
-        // built-in formulas and the v4 variant rows by name (no fixed ids).
-        final raw = await rootBundle.loadString('assets/seed/seed.json');
-        final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
-        for (final statement in statements) {
-          final trimmed = statement.trimLeft();
-          if (trimmed.startsWith('INSERT INTO formula ') || trimmed.startsWith('INSERT INTO formula_item ')) {
-            await executor.runCustom(statement);
-          }
-        }
-        await _loadV4Additions(executor);
       } else {
-        // v2/v3 database with custom herbs or saved formulas: never reset it.
-        // Add the new variant herbs idempotently by name; user rows and ids
-        // stay intact. The legacy proc rows remain visible as old evidence.
-        await _loadV4Additions(executor);
+        // Existing database with user content: never reset. Apply only the
+        // additive, name-based upgrades it is missing. Formula additions in
+        // v5 also cover v1 databases (all built-in formulas get auto ids).
+        if (previousVersion < 4) await _loadV4Additions(executor);
+        if (previousVersion < 5) await _loadV5Additions(executor);
       }
     }
   }
@@ -209,9 +215,17 @@ class _AppDatabaseUser extends QueryExecutorUser {
     }
   }
 
+  Future<void> _loadV5Additions(QueryExecutor executor) async {
+    final raw = await rootBundle.loadString('assets/seed/v5_additions.json');
+    final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
+    for (final statement in statements) {
+      await executor.runCustom(statement);
+    }
+  }
+
   Future<void> _resetDemoTablesAndSeed(QueryExecutor executor) async {
     const tables = <String>[
-      'formula_item', 'formula', 'herb_rel', 'guiding', 'herb_bingji', 'herb_tag',
+      'formula_derivation', 'formula_item', 'formula', 'herb_rel', 'guiding', 'herb_bingji', 'herb_tag',
       'herb_locus', 'herb_effect', 'herb_proc', 'herb_alias', 'herb', 'effect_dict',
       'bingji_dict', 'tag_dict', 'meridian_map', 'ref',
     ];

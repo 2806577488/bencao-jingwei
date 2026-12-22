@@ -121,7 +121,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
     final ok = await showConfirmDialog(
       context,
       title: '恢复内置示例库？',
-      message: '这会清空当前所有药材、证据、关系、自定义字典、文献和你保存的「我的方」，再重新载入内置示例（402 味药材 + 28 首底方）。你手动录入或修改的内容将全部丢失，且不可撤销。',
+      message: '这会清空当前所有药材、证据、关系、自定义字典、文献和你保存的「我的方」，再重新载入内置示例（447 条药材 + 118 首底方 + 51 条方剂派生边）。你手动录入或修改的内容将全部丢失，且不可撤销。',
       confirmLabel: '清空并恢复示例库',
       danger: true,
     );

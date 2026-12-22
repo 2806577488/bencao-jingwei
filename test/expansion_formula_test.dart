@@ -54,7 +54,7 @@ void main() {
 
     expect(await repo.search(HerbFilter(loci: {'sanjiao': {'中焦'}})), isEmpty);
     final stats = await repo.stats();
-    expect(stats.herbs, 441);
+    expect(stats.herbs, 447);
   });
 
   test('别名合并、缺功效补录与展开数据抽查', () async {
@@ -119,12 +119,17 @@ void main() {
     expect(matches.items.map((h) => h.nameCn).toSet(), {'干姜', '吴茱萸', '陈皮', '厚朴', '苍术', '半夏', '天南星', '芥子'});
   });
 
-  test('读方：28 首内置方，含萆薢之外的常用方与左金丸反佐示例', () async {
+  test('读方：118 首内置方（经典常用方 + 现代研制方），含左金丸反佐示例', () async {
     final list = await repo.listFormulas();
-    expect(list.length, 28);
+    expect(list.length, 118);
     expect(list.every((f) => f.isBuiltin), isTrue);
+    expect(list.map((f) => f.name), containsAll([
+      '六君子汤', '大青龙汤', '丹栀逍遥散', '补阳还五汤', '天麻钩藤饮',
+      '金花清感方', '连花清瘟方', '清肺排毒汤', '化湿败毒方', '宣肺败毒方',
+      '芪苈强心方', '通心络方', '血必净方', '麝香保心丸',
+    ]));
     final mahuang = list.firstWhere((f) => f.name == '麻黄汤');
-    expect(mahuang.items.map((e) => e.herbName), ['麻黄', '桂枝', '苦杏仁', '甘草']);
+    expect(mahuang.items.map((e) => e.herbName), ['麻黄', '桂枝', '苦杏仁', '炙甘草']);
     expect(mahuang.items.map((e) => e.role), ['jun', 'chen', 'zuo', 'shi']);
     expect(mahuang.analysisText, contains('麻黄为君'));
     final zuojin = list.firstWhere((f) => f.name == '左金丸');
@@ -133,7 +138,7 @@ void main() {
     final baihu = list.firstWhere((f) => f.name == '白虎汤');
     final jingmi = baihu.items.firstWhere((e) => e.herbName == '粳米');
     expect(jingmi.herbId, isNull);
-    final h = await herbNamed('甘草');
+    final h = await herbNamed('炙甘草');
     expect(mahuang.items.last.herbId, h.id);
   });
 
@@ -159,7 +164,7 @@ void main() {
     );
     final id = await repo.createFormula(input);
     var all = await repo.listFormulas();
-    expect(all.length, 29);
+    expect(all.length, 119);
     expect(all.first.name, '左金丸测试加减'); // 我的方排在内置方之前
     await expectLater(repo.createFormula(input), throwsA(isA<RepositoryException>()));
 
@@ -180,17 +185,17 @@ void main() {
 
     await repo.resetDemoData();
     all = await repo.listFormulas();
-    expect(all.length, 28);
+    expect(all.length, 118);
     expect(all.any((f) => f.name == '左金丸测试加减（改）'), isFalse);
-    expect((await repo.stats()).herbs, 441);
+    expect((await repo.stats()).herbs, 447);
   });
 
-  test('药类索引：补气药 19 味（含太子参与炮制分列，不含茯苓/苍术/陈皮）', () async {
+  test('药类索引：补气药 20 条（含太子参、红参与炮制分列，不含茯苓/苍术/陈皮）', () async {
     final qiTonic = kHerbSections.entries.where((e) => e.value == '补气药').map((e) => e.key).toSet();
     expect(qiTonic, {
       '人参', '西洋参', '党参', '太子参', '黄芪', '白术', '山药', '白扁豆', '甘草', '大枣', '刺五加', '红景天', '沙棘', '饴糖', '蜂蜜',
       // v4: 炮制品作为独立条目也继承原药材的药类，可被“按药类找”筛到.
-      '炙甘草', '炙黄芪', '麸炒白术', '炒白扁豆',
+      '炙甘草', '炙黄芪', '红参', '麸炒白术', '炒白扁豆',
     });
     expect(qiTonic, isNot(contains('茯苓')));
     expect(qiTonic, isNot(contains('苍术')));

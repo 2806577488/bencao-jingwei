@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_state.dart';
+import '../../data/formula_lineage.dart';
 import '../../data/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -13,6 +14,169 @@ String _mainCategory(FormulaData f) {
   return raw.split('·').first.trim();
 }
 
+/// "方剂谱系" reading block: curated source-backed derivation edges plus
+/// purely structural matches computed from the normalized herb families.
+class FormulaLineageSection extends StatelessWidget {
+  const FormulaLineageSection({super.key, required this.formula, required this.lineage, this.onOpenFormula});
+
+  final FormulaData formula;
+  final FormulaLineage lineage;
+  final ValueChanged<int>? onOpenFormula;
+
+  @override
+  Widget build(BuildContext context) {
+    final curated = lineage.entries.where((e) => e.curated).toList()
+      ..sort((a, b) {
+        if (a.otherIsBase != b.otherIsBase) return a.otherIsBase ? -1 : 1;
+        return 0;
+      });
+    final inferred = lineage.entries.where((e) => !e.curated).toList();
+    final isEmpty = curated.isEmpty && inferred.isEmpty && lineage.declaredBaseName == null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(width: 3.5, height: 17, decoration: BoxDecoration(color: AppColors.plum, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(width: 8),
+              const Icon(Icons.account_tree_outlined, size: 16, color: AppColors.plum),
+              const SizedBox(width: 6),
+              Text('方剂谱系 · 派生关系', style: serifStyle(size: 18, height: 1.35)),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Text(
+            '「资料谱系」是有方书/教材/公开来源依据的加减、合方或现代改制；「组成自动识别」只把同组炮制品/品种归一为同一基原后比较药味集合，不等于历史源流考证，也不代表两方可以互换。点相关方可直接读方。',
+            style: sansStyle(size: 11.5, color: AppColors.textMuted, height: 1.62),
+          ),
+          if (lineage.declaredBaseName != null) ...[
+            const SizedBox(height: 9),
+            _declaredBaseBanner(lineage),
+          ],
+          if (isEmpty) ...[
+            const SizedBox(height: 9),
+            Text('暂未收录或识别到与这首方组成相近的派生关系；「我的方」的加减如果改动较大，也可能不会命中自动识别。',
+                style: sansStyle(size: 11.8, color: AppColors.textFaint, height: 1.6)),
+          ],
+          if (curated.isNotEmpty) ...[
+            _groupTitle('资料所载的渊源 / 化裁（可点击读方）'),
+            for (final e in curated) _row(e),
+          ],
+          if (inferred.isNotEmpty) ...[
+            _groupTitle('组成自动识别（仅按药味集合计算，仅供参考）'),
+            for (final e in inferred) _row(e),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _groupTitle(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 5),
+      child: Text(text, style: sansStyle(size: 11.8, weight: FontWeight.w700, color: AppColors.textMuted, height: 1.5)),
+    );
+  }
+
+  Widget _declaredBaseBanner(FormulaLineage l) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(11, 9, 8, 9),
+      decoration: BoxDecoration(color: AppColors.goldSoft.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(11)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 7,
+            runSpacing: 3,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Icon(Icons.link_rounded, size: 16, color: AppColors.amber),
+              Text('来源底方：${l.declaredBaseName}', style: sansStyle(size: 13, weight: FontWeight.w600, color: AppColors.text, height: 1.55)),
+              if (l.declaredBaseId != null && onOpenFormula != null)
+                TextButton(
+                  onPressed: () => onOpenFormula!(l.declaredBaseId!),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0), minimumSize: const Size(0, 26), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  child: const Text('读底方 →', style: TextStyle(fontSize: 11.5)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text('从底方到本方的组成变化：${l.declaredBaseChanges ?? '组成相同（炮制规格或剂量/角色可能不同）'}',
+              style: sansStyle(size: 12, color: AppColors.textSoft, height: 1.6)),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(FormulaLineageEntry e) {
+    final clickable = onOpenFormula != null;
+    final accent = e.curated ? AppColors.plum : AppColors.inkSoft;
+    final showChanges = e.curated && e.changes != null && (e.note == null || !e.note!.contains(e.changes!));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Material(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(11),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: clickable ? () => onOpenFormula!(e.otherId) : null,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(11, 9, 8, 9),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.lineSoft)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 3,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(e.otherName, style: serifStyle(size: 16.2, height: 1.3)),
+                          TagBadge(
+                            label: e.relationLabel,
+                            background: accent.withValues(alpha: 0.11),
+                            foreground: accent,
+                            fontSize: 10,
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          ),
+                          Text(
+                            e.curated ? (e.otherIsBase ? '本方所自出' : '由本方派生出') : '仅按组成比较 · 非源流断定',
+                            style: sansStyle(size: 10.8, color: AppColors.textFaint, height: 1.4),
+                          ),
+                        ],
+                      ),
+                      if (e.note != null && e.note!.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(e.note!, style: sansStyle(size: 11.8, color: AppColors.textSoft, height: 1.6)),
+                      ],
+                      if (showChanges) ...[
+                        const SizedBox(height: 2),
+                        Text('组成差异（自动计算）：${e.changes}', style: sansStyle(size: 11.3, color: AppColors.textMuted, height: 1.55)),
+                      ],
+                      if (e.curated && e.source != null && e.source!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text('依据：${e.source}', style: sansStyle(size: 10.9, color: AppColors.textFaint, height: 1.55)),
+                      ],
+                    ],
+                  ),
+                ),
+                if (clickable)
+                  const Padding(padding: EdgeInsets.only(top: 4, left: 4), child: Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textFaint)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class FormulaReaderPage extends StatefulWidget {
   const FormulaReaderPage({super.key});
 
@@ -23,6 +187,8 @@ class FormulaReaderPage extends StatefulWidget {
 class _FormulaReaderPageState extends State<FormulaReaderPage> {
   final TextEditingController _search = TextEditingController();
   List<FormulaData> _formulas = [];
+  List<FormulaDerivation> _derivations = [];
+  FormulaHerbFamilyIndex? _familyIndex;
   bool _loading = true;
   String? _error;
   String _query = '';
@@ -49,6 +215,8 @@ class _FormulaReaderPageState extends State<FormulaReaderPage> {
     });
     try {
       final list = await appState.repo.listFormulas();
+      final derivations = await appState.repo.formulaDerivations();
+      final herbs = await appState.repo.allHerbs();
       if (!mounted) return;
       final wanted = appState.readerFormulaId ?? _selectedId;
       var selected = wanted;
@@ -57,6 +225,8 @@ class _FormulaReaderPageState extends State<FormulaReaderPage> {
       }
       setState(() {
         _formulas = list;
+        _derivations = derivations;
+        _familyIndex = FormulaHerbFamilyIndex.fromHerbs(herbs);
         _selectedId = selected;
         _loading = false;
       });
@@ -104,6 +274,27 @@ class _FormulaReaderPageState extends State<FormulaReaderPage> {
   void _select(int id) {
     setState(() => _selectedId = id);
     appState.readerFormulaId = id;
+  }
+
+  void _openRelatedFormula(int id) {
+    if (!_formulas.any((f) => f.id == id)) return;
+    if (!_filtered.any((f) => f.id == id)) {
+      _search.clear();
+      _query = '';
+      _category = '全部';
+    }
+    _select(id);
+  }
+
+  FormulaLineage? _lineageFor(FormulaData f) {
+    final familyIndex = _familyIndex;
+    if (familyIndex == null) return null;
+    return buildFormulaLineage(
+      subject: f,
+      allFormulas: _formulas,
+      curatedEdges: _derivations,
+      familyIndex: familyIndex,
+    );
   }
 
   void _useFormula(FormulaData f) {
@@ -169,7 +360,8 @@ class _FormulaReaderPageState extends State<FormulaReaderPage> {
     return PageHeader(
       kicker: '读方 · FORMULA READER',
       title: '读方：先读懂原方，再动手加减',
-      subtitle: '内置 28 首常用底方：读组成与君臣佐使、功用主治、方解、加减变化和使用注意。点组成里的药材可读完整药性；想动手时，一键送入配药台。',
+      subtitle:
+          '${_formulas.isEmpty ? '内置常用底方' : '内置 ${_formulas.length} 首常用底方'}（含经典常用方与现代研制方）：读组成与君臣佐使、功用主治、方解、加减变化和使用注意。点组成里的药材可读完整药性；「方剂谱系」列明资料所载派生关系并按组成识别相近类方（含你的自拟方）。',
       action: OutlinedButton.icon(
         onPressed: () => appState.navigate(AppSection.composer),
         icon: const Icon(Icons.edit_note_rounded, size: 19),
@@ -321,6 +513,8 @@ class _FormulaReaderPageState extends State<FormulaReaderPage> {
                             padding: const EdgeInsets.fromLTRB(26, 24, 26, 28),
                             child: FormulaDetailBody(
                               formula: selected,
+                              lineage: _lineageFor(selected),
+                              onOpenFormula: _openRelatedFormula,
                               onUse: () => _useFormula(selected),
                               onEdit: selected.isBuiltin ? null : () => _editFormula(selected),
                               onDelete: selected.isBuiltin ? null : () => _deleteFormula(selected),
@@ -379,6 +573,7 @@ class FormulaDetailScreen extends StatefulWidget {
 
 class _FormulaDetailScreenState extends State<FormulaDetailScreen> {
   FormulaData? _formula;
+  FormulaLineage? _lineage;
   String? _error;
   bool _loading = true;
 
@@ -395,9 +590,21 @@ class _FormulaDetailScreenState extends State<FormulaDetailScreen> {
     });
     try {
       final f = await appState.repo.getFormula(widget.formulaId);
+      final allFormulas = await appState.repo.listFormulas();
+      final derivations = await appState.repo.formulaDerivations();
+      final herbs = await appState.repo.allHerbs();
+      final familyIndex = FormulaHerbFamilyIndex.fromHerbs(herbs);
       if (!mounted) return;
       setState(() {
         _formula = f;
+        _lineage = f == null
+            ? null
+            : buildFormulaLineage(
+                subject: f,
+                allFormulas: allFormulas,
+                curatedEdges: derivations,
+                familyIndex: familyIndex,
+              );
         _loading = false;
         if (f == null) _error = '这首方已不存在';
       });
@@ -422,6 +629,12 @@ class _FormulaDetailScreenState extends State<FormulaDetailScreen> {
     if (f == null || f.isBuiltin) return;
     appState.openComposerWithDraft(FormulaDraft.fromFormula(f, editing: true));
     Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
+  void _openRelated(int id) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => FormulaDetailScreen(formulaId: id)),
+    );
   }
 
   Future<void> _delete() async {
@@ -458,6 +671,8 @@ class _FormulaDetailScreenState extends State<FormulaDetailScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 40),
                   child: FormulaDetailBody(
                     formula: f,
+                    lineage: _lineage,
+                    onOpenFormula: _openRelated,
                     onUse: _use,
                     onEdit: f.isBuiltin ? null : _edit,
                     onDelete: f.isBuiltin ? null : _delete,
@@ -469,12 +684,22 @@ class _FormulaDetailScreenState extends State<FormulaDetailScreen> {
 
 /// Reading pane shared by desktop and pushed mobile screen.
 class FormulaDetailBody extends StatelessWidget {
-  const FormulaDetailBody({super.key, required this.formula, required this.onUse, this.onEdit, this.onDelete});
+  const FormulaDetailBody({
+    super.key,
+    required this.formula,
+    required this.onUse,
+    this.onEdit,
+    this.onDelete,
+    this.lineage,
+    this.onOpenFormula,
+  });
 
   final FormulaData formula;
   final VoidCallback onUse;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final FormulaLineage? lineage;
+  final ValueChanged<int>? onOpenFormula;
 
   void _openHerb(BuildContext context, FormulaItemData item) {
     final id = item.herbId;
@@ -602,6 +827,10 @@ class FormulaDetailBody extends StatelessWidget {
             '药库暂未收录：${f.items.where((e) => e.herbId == null).map((e) => e.herbName).join('、')}。方中仍保留其名称与用量，暂无药性资料可读。',
             style: sansStyle(size: 11.8, color: AppColors.amber, height: 1.6),
           ),
+        ],
+        if (lineage != null) ...[
+          const SizedBox(height: 4),
+          FormulaLineageSection(formula: f, lineage: lineage!, onOpenFormula: onOpenFormula),
         ],
         const SizedBox(height: 19),
         if (f.functionText != null && f.functionText!.isNotEmpty)

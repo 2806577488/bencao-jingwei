@@ -118,8 +118,10 @@ void main() {
       fileRepo = AppRepository(fileDb);
       final refreshed = (await fileRepo.search(HerbFilter(query: '麻黄'))).first;
       expect(refreshed.effectRaw, '发汗散寒，宣肺平喘，利水消肿');
-      expect((await fileRepo.stats()).herbs, 441);
-      expect((await fileRepo.stats()).variants, 40);
+      expect((await fileRepo.stats()).herbs, 447);
+      expect((await fileRepo.stats()).variants, 46);
+      expect((await fileRepo.listFormulas()).length, 118);
+      expect((await fileRepo.formulaDerivations()).length, 51);
       await fileDb.close();
 
       final custom = File('${dir.path}/custom.sqlite');
@@ -141,11 +143,19 @@ void main() {
       // wiping the user's saved formula or overwriting the user's herb text.
       expect((await fileRepo.search(HerbFilter(query: '麻黄'))).first.effectRaw, '旧版种子摘要');
       expect((await fileRepo.listFormulas()).map((f) => f.name), contains('我的自拟方'));
-      expect((await fileRepo.stats()).herbs, 441);
+      expect((await fileRepo.stats()).herbs, 447);
+      expect((await fileRepo.listFormulas()).length, 119); // 118 built-in + custom
+      expect((await fileRepo.formulaDerivations()).length, 51);
       expect((await fileRepo.listFormulas()).any((f) => f.name == '我的自拟方'), isTrue);
       expect((await fileRepo.search(HerbFilter(query: '炙甘草'))).map((h) => h.nameCn), contains('炙甘草'));
       final gj = (await fileRepo.search(HerbFilter(query: '干姜'))).firstWhere((h) => h.nameCn == '干姜');
       expect(gj.parentName, '生姜');
+      // 旧 v3/v4 库里把制附子/附片当作附子别名的记录必须清掉，并补齐独立炮制品。
+      final fzAliases = (await fileRepo.search(HerbFilter(query: '附子'))).firstWhere((h) => h.nameCn == '附子').aliases;
+      expect(fzAliases, isNot(contains('制附子')));
+      expect(fzAliases, isNot(contains('附片')));
+      expect((await fileRepo.search(HerbFilter(query: '黑顺片'))).map((h) => h.nameCn), contains('黑顺片'));
+      expect((await fileRepo.search(HerbFilter(query: '元参'))).map((h) => h.nameCn), contains('玄参'));
       await fileDb.close();
     } finally {
       await dir.delete(recursive: true);

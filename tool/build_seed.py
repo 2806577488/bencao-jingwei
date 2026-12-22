@@ -750,7 +750,7 @@ def write_v4_additions(effect_code):
     by name.  It is idempotent and never deletes user herbs or formulas.
     """
     from variants import (
-        ALIASES_TO_REMOVE_FROM_PARENT, RAW_ALIASES, RELINK_EXISTING, SAFETY_RELATIONS,
+        ALIASES_TO_REMOVE_FROM_PARENT, RAW_ALIASES, ALIAS_ADDITIONS, RELINK_EXISTING,
     )
 
     by_name = {h["name"]: h for h in HERBS}
@@ -797,6 +797,11 @@ def write_v4_additions(effect_code):
                 "DELETE FROM herb_alias WHERE herb_id = " + _name_sql(base_name) +
                 " AND alias = " + sql_lit(alias))
     for base_name, aliases in RAW_ALIASES.items():
+        for alias in aliases:
+            out.append(
+                "INSERT OR IGNORE INTO herb_alias (herb_id, alias) VALUES (" +
+                _name_sql(base_name) + ", " + sql_lit(alias) + ")")
+    for base_name, aliases in ALIAS_ADDITIONS.items():
         for alias in aliases:
             out.append(
                 "INSERT OR IGNORE INTO herb_alias (herb_id, alias) VALUES (" +
@@ -895,6 +900,7 @@ def schema_statements_from_dart():
         "const List<String> schemaV1Statements = [",
         "const List<String> schemaV2Statements = [",
         "const List<String> schemaV4Statements = [",
+        "const List<String> schemaV5Statements = [",
     ):
         block = src.split(marker, 1)[1].split("\n];", 1)[0]
         for m in pattern.finditer(block):
@@ -906,6 +912,102 @@ def schema_statements_from_dart():
                 stmts.append(m.group(3).replace("\\'", "'"))
     assert len(stmts) >= 30, f"schema parse produced only {len(stmts)} statements"
     return stmts
+
+
+def write_v5_additions(formulas, derivations, names, alias_lookup):
+    """Name-based v5 upgrade script for existing databases with custom content.
+
+    Adds all built-in formulas that are missing (no fixed ids), inserts their
+    items only when the formula row is a built-in with no item at that
+    sort_order, and adds explicit derivation edges by formula name.  Idempotent
+    and careful not to stuff built-in items into a user's same-named custom
+    formula.
+    """
+    out = []
+    id_to_herb = {h["_id"]: h["name"] for h in HERBS}
+    created = "2026-12-22"
+    # v5 also surfaces the Pharmacopoeia usage/caution already present in the
+    # facts file, and records whether toxicity was actually listed there.
+    for h in HERBS:
+        sets = []
+        if h.get("_usage") is not None:
+            sets.append("usage_text = " + sql_lit(h["_usage"]))
+        if h.get("_caution") is not None:
+            sets.append("caution_text = " + sql_lit(h["_caution"]))
+        if h.get("_du_listed") is not None:
+            sets.append("du_listed = " + ("1" if h["_du_listed"] else "0"))
+        if sets:
+            out.append("UPDATE herb SET " + ", ".join(sets) + " WHERE name_cn = " + sql_lit(h["name"]))
+    for f in formulas:
+        vals = [
+            f["name"], f.get("alias") or None, f.get("source") or None,
+            f.get("category") or None, f.get("function") or None,
+            f.get("indication") or None, f.get("usage") or None,
+            f.get("analysis") or None, f.get("modification") or None,
+            f.get("caution") or None, f.get("mnemonic") or None,
+            1, created, created,
+        ]
+        out.append(
+            "INSERT OR IGNORE INTO formula (name, alias, source, category, function_text, indication_text, "
+            "usage_text, analysis_text, modification_text, caution_text, mnemonic, is_builtin, created_at, updated_at) "
+            "VALUES (" + ",".join(sql_lit(v) for v in vals) + ")")
+        if f["name"] == "银翘散":
+            # v1.5 adds 竹叶 at sort_order 8; old 银翘散 had 甘草 at 8.
+            # Shift the old 甘草 to 9 first only if the formula is still the
+            # old 9-item version, then the generic loop inserts 竹叶 at 8.
+            out.append(
+                "UPDATE formula_item SET sort_order = 9 WHERE formula_id = "
+                "(SELECT id FROM formula WHERE name = '银翘散' AND is_builtin = 1) "
+                "AND sort_order = 8 AND herb_name = '甘草' AND NOT EXISTS "
+                "(SELECT 1 FROM formula_item fi WHERE fi.formula_id = formula_item.formula_id "
+                "AND (fi.sort_order = 9 OR fi.herb_name = '竹叶'))")
+        for oi, it in enumerate(f["items"]):
+            hid = names.get(it["herb"]) or alias_lookup.get(it["herb"])
+            resolved = id_to_herb.get(hid) if hid is not None else None
+            herb_expr = _name_sql(resolved) if resolved else "NULL"
+            out.append(
+                "INSERT INTO formula_item (formula_id, herb_id, herb_name, role, dose_text, sort_order, note) "
+                "SELECT f.id, " + herb_expr + ", " + sql_lit(it["herb"]) + ", " + sql_lit(it["role"]) + ", " +
+                sql_lit(it.get("dose")) + f", {oi}, " + sql_lit(it.get("note")) +
+                " FROM formula f WHERE f.name = " + sql_lit(f["name"]) +
+                " AND f.is_builtin = 1 AND NOT EXISTS (SELECT 1 FROM formula_item fi "
+                f"WHERE fi.formula_id = f.id AND fi.sort_order = {oi})")
+    for parent_name, child_name, relation, note, source in derivations:
+        out.append(
+            "INSERT OR IGNORE INTO formula_derivation (parent_id, child_id, relation, note, source) "
+            "SELECT p.id, c.id, " + sql_lit(relation) + ", " + sql_lit(note) + ", " + sql_lit(source) +
+            " FROM formula p, formula c WHERE p.name = " + sql_lit(parent_name) +
+            " AND c.name = " + sql_lit(child_name) + " AND p.is_builtin = 1 AND c.is_builtin = 1")
+    # Existing old DBs keep the original 28 formula rows (auto ids); point
+    # their processed-name notes at the now-explicit variant herbs as well.
+    out.append(
+        "UPDATE formula_item SET herb_name = '炙甘草', herb_id = " + _name_sql("炙甘草") +
+        ", note = NULL WHERE herb_name = '甘草' AND note = '炙' AND formula_id IN "
+        "(SELECT id FROM formula WHERE is_builtin = 1)")
+    out.append(
+        "UPDATE formula_item SET herb_name = '制附子', herb_id = " + _name_sql("制附子") +
+        ", note = '先煎' WHERE herb_name = '附子' AND note = '制，先煎' AND formula_id IN "
+        "(SELECT id FROM formula WHERE is_builtin = 1)")
+    out.append(
+        "UPDATE formula_item SET herb_name = '法半夏', herb_id = " + _name_sql("法半夏") +
+        ", note = CASE WHEN note = '原方用半夏曲' THEN '原方用半夏曲；本库以法半夏列' "
+        "ELSE '原方用半夏；本库以法半夏列（姜半夏、清半夏可随证选用）' END "
+        "WHERE herb_name = '半夏' AND formula_id IN (SELECT id FROM formula WHERE is_builtin = 1)")
+    out.append(
+        "UPDATE formula_item SET herb_name = '炮姜', herb_id = " + _name_sql("炮姜") +
+        ", note = '原方炮用（干姜炮制品）' WHERE herb_name = '干姜' AND note = '原方炮用' "
+        "AND formula_id IN (SELECT id FROM formula WHERE is_builtin = 1)")
+    # A v4 database with custom content upgrading directly to v5 also needs
+    # the v5-era herb variants (e.g. 制附子/黑顺片/白附片/炮附片/淡附片) and
+    # corrected aliases. Reuse the idempotent name-based v4 addition script;
+    # v4_additions.json was written earlier in this build.
+    v4_path = ROOT / "assets/seed/v4_additions.json"
+    if v4_path.exists():
+        out = json.loads(v4_path.read_text(encoding="utf-8")) + out
+    path = ROOT / "assets/seed/v5_additions.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  v5 additions written: {len(formulas)} formulas, {len(derivations)} derivation edges, "
+          f"{len(out)} statements -> {path.relative_to(ROOT)}")
 
 
 def build():
@@ -965,10 +1067,12 @@ def build():
         parent = h.get("_variant_parent")
         rows.append((h["_id"], h["name"], h["latin"], h["family"], h["part"], is_guide,
                      h["raw"], h["indications"], names[parent] if parent else None,
-                     h.get("_variant_kind", "base"), h.get("_variant_note")))
+                     h.get("_variant_kind", "base"), h.get("_variant_note"),
+                     h.get("_usage"), h.get("_caution"),
+                     None if h.get("_du_listed") is None else (1 if h.get("_du_listed") else 0)))
     stmts.append(multi_insert(
         "herb", ["id", "name_cn", "latin", "family", "part", "is_guide", "effect_raw", "indication_raw",
-                 "parent_id", "variant_kind", "variant_note"], rows))
+                 "parent_id", "variant_kind", "variant_note", "usage_text", "caution_text", "du_listed"], rows))
 
     alias_rows, proc_rows, tag_rows, locus_rows, effect_rows = [], [], [], [], []
     proc_ids = {}
@@ -1115,6 +1219,29 @@ def build():
     stmts.append(multi_insert("formula_item", [
         "id", "formula_id", "herb_id", "herb_name", "role", "dose_text", "sort_order", "note"], formula_item_rows))
 
+    # ---------- v5: explicit formula derivation / 类方谱系 ----------
+    from formula_relations import FORMULA_DERIVATIONS
+    formula_id_by_name = {f["name"]: fi for fi, f in enumerate(FORMULAS, start=1)}
+    deriv_rows = []
+    seen_deriv = set()
+    allowed_relations = {"add", "remove", "modify", "merge", "derive", "modern", "same"}
+    for parent_name, child_name, relation, note, source in FORMULA_DERIVATIONS:
+        if parent_name not in formula_id_by_name:
+            raise SystemExit(f"formula_derivation parent missing: {parent_name}")
+        if child_name not in formula_id_by_name:
+            raise SystemExit(f"formula_derivation child missing: {child_name}")
+        if relation not in allowed_relations:
+            raise SystemExit(f"formula_derivation bad relation: {relation}")
+        key = (parent_name, child_name, relation)
+        if parent_name == child_name or key in seen_deriv:
+            raise SystemExit(f"formula_derivation duplicate/self edge: {key}")
+        seen_deriv.add(key)
+        deriv_rows.append((len(deriv_rows) + 1, formula_id_by_name[parent_name],
+                           formula_id_by_name[child_name], relation, note, source))
+    if deriv_rows:
+        stmts.append(multi_insert("formula_derivation", [
+            "id", "parent_id", "child_id", "relation", "note", "source"], deriv_rows))
+
     # ---------- validate against a real SQLite engine ----------
     schema = schema_statements_from_dart()
     con = sqlite3.connect(":memory:")
@@ -1132,6 +1259,7 @@ def build():
     # would lose data.  Emit a name-based, idempotent additions script that
     # adds the new variant rows without touching user herbs / formulas.
     write_v4_additions(effect_code)
+    write_v5_additions(FORMULAS, FORMULA_DERIVATIONS, names, alias_lookup)
 
     out_dir = ROOT / "assets/seed"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1143,6 +1271,7 @@ def build():
         "-- v1: 14 张普通表 + herb_fts 虚拟表 + v_meridian 视图 + 3 个 FTS 同步触发器\n"
         "-- v2: + formula / formula_item（方剂库与配药台）\n"
         "-- v4: herb.parent_id / variant_kind / variant_note（炮制品与地域品种独立成条）\n"
+        "-- v5: + formula_derivation（内置方剂的显式派生/类方谱系）\n"
         "PRAGMA foreign_keys = ON;\n\n" + ";\n\n".join(schema) + ";\n",
         encoding="utf-8",
     )
@@ -1158,7 +1287,7 @@ def build():
         con.execute(s)
     for table in ("herb", "herb_proc", "herb_tag", "herb_locus", "herb_effect", "guiding", "herb_rel",
                   "bingji_dict", "herb_bingji", "effect_dict", "tag_dict", "ref", "herb_alias", "herb_fts",
-                  "formula", "formula_item"):
+                  "formula", "formula_item", "formula_derivation"):
         print(f"  {table}: {con.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]}")
     print("  unlinked formula herbs:", unlinked_ingredients)
     con.close()

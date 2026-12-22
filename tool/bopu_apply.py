@@ -32,6 +32,8 @@ CATEGORY_OVERRIDES = {
     "豁痰": "化痰止咳",
     "通淋": "祛湿",
     "化湿": "祛湿",
+    "润肺止咳": "化痰止咳",
+    "润燥滑肠": "泻下",
 }
 
 
@@ -42,6 +44,20 @@ def _tokens(function_text: str):
         if label:
             out.append(label)
     return out
+
+
+_TEXT_FIXES = (
+    ("瓜萎皮", "瓜蒌皮"), ("瓜篓皮", "瓜蒌皮"), ("瓜萎子", "瓜蒌子"), ("瓜萎", "瓜蒌"),
+    ("白薮", "白蔹"), ("胸胱", "胸脘"), ("阳萎遗精", "阳痿遗精"),
+)
+
+
+def _fix_text(value):
+    if not isinstance(value, str):
+        return value
+    for wrong, right in _TEXT_FIXES:
+        value = value.replace(wrong, right)
+    return value
 
 
 def apply_bopu_audit(herbs: list[dict]) -> list[dict]:
@@ -91,6 +107,9 @@ def apply_bopu_audit(herbs: list[dict]) -> list[dict]:
         h["_conf"] = "mid"
         h["_bopu_title"] = f["source_title"]
         h["_audit_status"] = "bopu2020"
+        h["_usage"] = _fix_text((f.get("usage") or "").strip()) or None
+        h["_caution"] = _fix_text((f.get("caution") or "").strip()) or None
+        h["_du_listed"] = bool(f.get("du_listed")) if f.get("du_listed") is not None else None
         applied += 1
 
         if name == "何首乌":
@@ -120,8 +139,8 @@ def apply_bopu_audit(herbs: list[dict]) -> list[dict]:
                 new_effects.append(e)
                 seen_labels.add(e[1])
         h["effects"] = new_effects
-        h["raw"] = f["function"]
-        h["indications"] = f["indication"] or None
+        h["raw"] = _fix_text(f["function"])
+        h["indications"] = _fix_text(f["indication"]) or None
 
     missing = [h["name"] for h in herbs if h["name"] in facts and h.get("_ref_id") != BOPU_REF_ID]
     if missing:

@@ -16,7 +16,10 @@
 /// base / processed / origin and `variant_note` explains the difference.  The
 /// legacy `herb_proc` table is kept for compatibility, but built-in data no
 /// longer stores per-proc attributes there.
-const int kSchemaVersion = 4;
+/// v5 adds `formula_derivation`: curated parent → derived-formula edges.
+/// Structure-only recognition (same/add/remove/modify) is computed in Dart
+/// from the ingredients and is never written back to the database.
+const int kSchemaVersion = 5;
 
 const List<String> schemaV1Statements = [
   '''
@@ -250,4 +253,29 @@ const List<String> schemaV4Statements = [
   'ALTER TABLE herb ADD COLUMN variant_note TEXT',
   'CREATE INDEX IF NOT EXISTS ix_herb_parent ON herb(parent_id)',
   'CREATE INDEX IF NOT EXISTS ix_herb_variant_kind ON herb(variant_kind)',
+];
+
+/// v5: 内置方剂之间的派生/类方谱系。`parent_id` 是母方，`child_id` 是由它
+/// 加味、减味、化裁、合方或现代改制而来的方。只保存有资料依据的显式谱系；
+/// 仅凭组成算出的相似关系由 `formula_derivation.dart` 在界面侧实时识别，
+/// 不写库（自拟方因此不需要手工维护关系）。`relation`：
+/// add 加味 / remove 减味 / modify 加减化裁 / merge 合方 /
+/// derive 渊源化裁 / modern 现代改制 / same 同组成（炮制/剂量不同）。
+const List<String> schemaV5Statements = [
+  'ALTER TABLE herb ADD COLUMN usage_text TEXT',
+  'ALTER TABLE herb ADD COLUMN caution_text TEXT',
+  'ALTER TABLE herb ADD COLUMN du_listed INTEGER',
+  '''
+CREATE TABLE IF NOT EXISTS formula_derivation (
+  id        INTEGER PRIMARY KEY,
+  parent_id INTEGER NOT NULL REFERENCES formula(id) ON DELETE CASCADE,
+  child_id  INTEGER NOT NULL REFERENCES formula(id) ON DELETE CASCADE,
+  relation  TEXT NOT NULL CHECK (relation IN ('add','remove','modify','merge','derive','modern','same')),
+  note      TEXT,
+  source    TEXT,
+  UNIQUE (parent_id, child_id, relation),
+  CHECK (parent_id <> child_id)
+)''',
+  'CREATE INDEX IF NOT EXISTS ix_formula_derivation_parent ON formula_derivation(parent_id)',
+  'CREATE INDEX IF NOT EXISTS ix_formula_derivation_child ON formula_derivation(child_id)',
 ];

@@ -37,34 +37,35 @@ void main() {
 
   test('schema opens with the complete, labelled demo dataset', () async {
     final stats = await repo.stats();
-    expect(stats.herbs, 441);
-    expect(stats.variants, 40); // 38 new rows + 干姜、熟地黄 relinked
+    expect(stats.herbs, 447);
+    // v4: 38 new rows + 干姜/熟地黄 relinked; v1.5: 5 附子 specs + 红参.
+    expect(stats.variants, 46);
     expect(stats.effectTerms, 583);
-    expect(stats.effectLinks, 1180);
-    expect(stats.propertyLinks, 1605);
+    expect(stats.effectLinks, 1201);
+    expect(stats.propertyLinks, 1624);
     expect(stats.bingjiTerms, 25);
     expect(stats.references, 6);
     expect(stats.guides, 8);
     final tables = await db.select("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'herb_fts_%'");
-    expect(tables.length, 17); // 14 herb tables + herb_fts virtual + formula/formula_item
+    expect(tables.length, 18); // 14 herb tables + herb_fts + formula/formula_item + formula_derivation
     final views = await db.select("SELECT name FROM sqlite_master WHERE type='view'");
     expect(views.single['name'], 'v_meridian');
     expect(await db.select('PRAGMA foreign_key_check'), isEmpty);
-    expect((await repo.search(HerbFilter())).length, 441);
+    expect((await repo.search(HerbFilter())).length, 447);
     final refs = await repo.refs();
     expect(refs.map((r) => r.title).join(), contains('示例整理'));
   });
 
-  test('组合检索：清热 + 归肺经 = 55，且同一维度组内取并集', () async {
+  test('组合检索：清热 + 归肺经 = 56，且同一维度组内取并集', () async {
     final both = await repo.search(HerbFilter(effectCats: {'清热'}, loci: {'jingluo': {'肺'}}));
-    expect(both.length, 55);
+    expect(both.length, 56);
     final names = both.map((h) => h.nameCn).toSet();
     expect(names, containsAll(['黄芩', '鱼腥草', '地骨皮', '桑叶', '知母']));
     expect(names, isNot(contains('人参')));
     expect(both.every((h) => h.organs.contains('肺')), isTrue);
     expect(both.every((h) => h.distinctEffects.any((e) => e.cat == '清热')), isTrue);
     final effectOnly = await repo.search(HerbFilter(effectCats: {'清热'}));
-    expect(effectOnly.length, 142);
+    expect(effectOnly.length, 143);
     // Same group: 肺 OR 脾; different group (功效): AND.
     final anyOrgan = await repo.search(HerbFilter(loci: {'jingluo': {'肺', '脾'}}));
     final allOrgans = await repo.search(HerbFilter(loci: {'jingluo': {'肺', '脾'}}, locusAll: {'jingluo'}));
@@ -212,7 +213,7 @@ void main() {
     expect(await repo.getHerb(id), isNull);
     expect((await repo.search(HerbFilter(query: '测试药材'))), isEmpty);
     expect((await repo.getHerb(other.id))!.relations.any((r) => r.otherId(other.id) == id), isFalse);
-    expect((await repo.stats()).herbs, 441);
+    expect((await repo.stats()).herbs, 447);
   });
 
   test('字典与文献 CRUD、被引用保护与恢复示例库', () async {
@@ -246,9 +247,9 @@ void main() {
     await repo.deleteRef(refId);
 
     await repo.createHerb(const HerbBasicInput(nameCn: '会被恢复清除的药材'));
-    expect((await repo.stats()).herbs, 442);
+    expect((await repo.stats()).herbs, 448);
     await repo.resetDemoData();
-    expect((await repo.stats()).herbs, 441);
+    expect((await repo.stats()).herbs, 447);
     expect(await repo.search(HerbFilter(query: '会被恢复清除的药材')), isEmpty);
     expect((await repo.tagDict()).any((t) => t.label == '微温（改）'), isFalse);
   });

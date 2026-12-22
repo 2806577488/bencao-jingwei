@@ -57,7 +57,7 @@ FORMULAS = [
        caution="风寒感冒、表虚自汗者不宜。方中多辛凉轻清之品，不宜久煎；脾胃虚寒者慎用。",
        mnemonic="银翘散主上焦疴，竹叶荆牛豉薄荷；甘桔芦根凉解法，风温初感此方宜。",
        items=[("金银花", J, "30g"), ("连翘", J, "30g"), ("薄荷", C, "18g", "后下"), ("荆芥", C, "12g"), ("淡豆豉", C, "15g"),
-              ("牛蒡子", C, "18g"), ("桔梗", Z, "18g"), ("芦根", Z, "15g"), ("甘草", S, "15g", "生")]),
+              ("牛蒡子", C, "18g"), ("桔梗", Z, "18g"), ("芦根", Z, "15g"), ("竹叶", Z, "12g"), ("甘草", S, "15g", "生")]),
     _f("桑菊饮", source="《温病条辨》", category="解表剂 · 辛凉解表",
        function="疏风清热，宣肺止咳。",
        indication="风温初起，表热轻证。但咳，身热不甚，口微渴，苔薄白，脉浮数。",
@@ -285,3 +285,47 @@ FORMULAS = [
        items=[("半夏", J, "9g"), ("竹茹", C, "9g"), ("枳实", C, "9g"), ("陈皮", C, "9g"), ("茯苓", Z, "9g"),
               ("生姜", Z, "3片"), ("大枣", Z, "2枚"), ("甘草", S, "6g")]),
 ]
+
+# v1.5: the catalogue grows from 28 textbook staples to a broader teaching
+# library.  Classic additions are split into two category modules; extras are
+# the lineage-critical sibling formulae; MODERN_FORMULAS are clearly labelled
+# modern developed medicines (not ancient formulae).  All keep the same dict
+# schema as above.
+from formula_seed_classic_a import FORMULAS as _CLASSIC_A
+from formula_seed_classic_b import FORMULAS as _CLASSIC_B
+from formula_seed_extra import EXTRA_FORMULAS as _EXTRA
+from formula_seed_modern import MODERN_FORMULAS as _MODERN
+
+FORMULAS.extend([*_CLASSIC_A, *_CLASSIC_B, *_EXTRA, *_MODERN])
+
+# v1.5: older entries wrote processed specifications only in the item note
+# ("甘草…炙", "附子…制/先煎"). With explicit processed-herb rows now in the
+# catalogue, point ALL formula items (original + classic + extra + modern) at
+# the matching variant (炙甘草 / 制附子) so the reader links to the right herb
+# and lineage comparison does not mistake the naming difference for a
+# processing change. 生甘草 / 生用 stays the raw 甘草.  Run after extending.
+for _formula in FORMULAS:
+    for _item in _formula["items"]:
+        _note = _item.get("note") or ""
+        if _item["herb"] == "甘草" and _note == "炙":
+            _item["herb"] = "炙甘草"
+            _item.pop("note", None)
+        elif _item["herb"] == "附子" and ("制" in _note or "先煎" in _note):
+            _item["herb"] = "制附子"
+            _clean_note = _note.replace("制，", "").replace("制,", "").strip()
+            if _clean_note:
+                _item["note"] = _clean_note
+            else:
+                _item.pop("note", None)
+        elif _item["herb"] == "半夏":
+            # 药典半夏“内服一般炮制后使用”；方书里的“半夏”按教材常用
+            # 法半夏入药（姜半夏/清半夏可随证换用）。保留原方“半夏曲”等
+            # 注记，避免把处方意义直接链接到有毒的生半夏条目。
+            _item["herb"] = "法半夏"
+            if "半夏曲" in _note:
+                _item["note"] = "原方用半夏曲；本库以法半夏列"
+            else:
+                _item["note"] = "原方用半夏；本库以法半夏列（姜半夏、清半夏可随证选用）"
+        elif _item["herb"] == "干姜" and "炮" in _note:
+            _item["herb"] = "炮姜"
+            _item["note"] = "原方炮用（干姜炮制品）"

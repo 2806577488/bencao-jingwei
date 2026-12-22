@@ -246,6 +246,9 @@ class HerbData {
     this.parentName,
     this.variantKind = 'base',
     this.variantNote,
+    this.usageText,
+    this.cautionText,
+    this.duListed,
   })  : aliases = aliases ?? const [],
         tags = tags ?? const [],
         loci = loci ?? const [],
@@ -279,8 +282,17 @@ class HerbData {
   final String variantKind;
   /// Human-readable explanation of how this row differs from its parent.
   final String? variantNote;
+  /// Pharmacopoeia 【用法与用量】 when available (361 matched base herbs).
+  final String? usageText;
+  /// Pharmacopoeia 【注意】 when available.
+  final String? cautionText;
+  /// Whether the source Pharmacopoeia nature line actually listed a toxicity.
+  /// false means "无毒" is only our database's encoding for "药典未列毒性",
+  /// not an affirmative safety claim.
+  final bool? duListed;
 
   bool get isVariant => variantKind != 'base';
+  bool get duUnlisted => duListed == false && duLabels.contains('无毒');
   bool get isProcessedVariant => variantKind == 'processed';
   bool get isOriginVariant => variantKind == 'origin';
   String get variantKindLabel => switch (variantKind) {
@@ -574,6 +586,42 @@ const Map<String, String> kFormulaRoles = {
   'add': '加减',
 };
 
+const Map<String, String> kFormulaDerivationLabels = {
+  'add': '加味派生',
+  'remove': '减味派生',
+  'modify': '加减化裁',
+  'merge': '合方',
+  'derive': '渊源化裁',
+  'modern': '现代改制',
+  'same': '同组成',
+};
+
+/// Explicit, source-backed derivation edge between two built-in formulas.
+/// `parentId` is the source/base formula and `childId` is the derived one.
+class FormulaDerivation {
+  const FormulaDerivation({
+    required this.id,
+    required this.parentId,
+    required this.childId,
+    required this.relation,
+    required this.parentName,
+    required this.childName,
+    this.note,
+    this.source,
+  });
+
+  final int id;
+  final int parentId;
+  final int childId;
+  final String relation;
+  final String parentName;
+  final String childName;
+  final String? note;
+  final String? source;
+
+  String get relationLabel => kFormulaDerivationLabels[relation] ?? relation;
+}
+
 class FormulaItemData {
   const FormulaItemData({
     required this.id,
@@ -628,6 +676,15 @@ class FormulaData {
   final String? mnemonic;
   final bool isBuiltin;
   final List<FormulaItemData> items;
+
+  /// Custom formulas saved from a base formula keep `底方：方名` in alias.
+  /// This is the declared base name; composition-only recognition is separate.
+  String? get declaredBaseName {
+    final a = alias?.trim();
+    if (a == null || !a.startsWith('底方：')) return null;
+    final name = a.substring(3).trim();
+    return name.isEmpty ? null : name;
+  }
 }
 
 class FormulaItemInput {

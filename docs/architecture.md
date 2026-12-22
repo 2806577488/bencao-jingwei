@@ -1,6 +1,6 @@
 # 本草经纬 · 架构与数据字典
 
-本文记录从对话交接（14 张表 / 1 个视图 / 15 类枚举 / 未确证写 NULL / 炮制品维度 / 组内 OR 组间 AND）到可运行程序的落地方式，以及 v1.1 新增的**自动反佐、药库扩充、三焦清理、读方/配药台**。v1.4 的炮制品/地域品种分列见 [variant-split.md](variant-split.md)：它们在 v4 中成为独立 `herb` 行（`parent_id` / `variant_kind` / `variant_note`），旧 `proc_id` 仅兼容旧库。建表原文见 [schema.sql](schema.sql)，示例数据见 [seed.sql](seed.sql)，数据核查见 [audit-report.md](audit-report.md)。
+本文记录从对话交接（14 张表 / 1 个视图 / 15 类枚举 / 未确证写 NULL / 炮制品维度 / 组内 OR 组间 AND）到可运行程序的落地方式，以及 v1.1 新增的**自动反佐、药库扩充、三焦清理、读方/配药台**。v1.4 的炮制品/地域品种分列见 [variant-split.md](variant-split.md)：它们在 v4 中成为独立 `herb` 行（`parent_id` / `variant_kind` / `variant_note`），旧 `proc_id` 仅兼容旧库；**v1.5 修正炮制规格误作别名的问题（制附子/黑顺片/白附片/炮附片/淡附片、红参独立成条；玄参↔元参才是真别名）**。v1.5 的方剂库扩充与派生识别见 [formula-expansion.md](formula-expansion.md)：**118 首内置方（含 9 首现代研制方）、51 条显式派生边、纯 Dart 组成识别引擎**。建表原文见 [schema.sql](schema.sql)，示例数据见 [seed.sql](seed.sql)，数据核查见 [audit-report.md](audit-report.md)。
 
 ## 1. 分层
 
@@ -13,10 +13,10 @@ AppRepository                       AppDatabase (drift QueryExecutor)
    │  search：动态构建 WHERE，每组独立 EXISTS      ├─ Web：drift_flutter WasmDatabase
    │  compatCandidates：药性 AND 归经交集 AND 安全过滤 └─ 原生：drift_flutter NativeDatabase（文件持久化）
    ▼                                                 └─ 测试：NativeDatabase.memory()
-SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula / formula_item；v4 给 herb 增列 parent_id / variant_kind / variant_note（不新增表）
+SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula / formula_item；v4 给 herb 增列 parent_id / variant_kind / variant_note（不新增表）；v5 新增 formula_derivation，并给 herb 增列 usage_text / caution_text / du_listed（药典用法、注意、是否明列毒性）
 ```
 
-没有代码生成的表类：`AppDatabase` 直接使用 drift 的事务队列/执行器，所有业务 SQL 都集中在 `lib/data/repository.dart`，方便对照交接 DDL 审计。`AppDatabase.beforeOpen` 负责每次连接 `PRAGMA foreign_keys = ON`、按 `PRAGMA user_version` 分段建表（`schemaV1Statements` → `schemaV2Statements` → `schemaV4Statements`）、空库时载入 `assets/seed/seed.json`。旧 v1 库升级到 v2 只新增方剂表并从 seed 补入 28 首内置方，保留用户药材与编辑。v3 不改 DDL。v4 的 ALTER 前会查 `PRAGMA table_info(herb)`，可幂等重跑：未改动的旧示例库（403 条内置药、无自定义药、无自拟方）重载新种子；有自定义药/自拟方的库不重置，执行 `assets/seed/v4_additions.json` 按药名幂等追加 38 条分列条目。旧库残留的 `proc_id` 不再参与 search/筛选/药性聚合（repository 的 `proc_id IS NULL` 与 `HerbData.own*` 过滤），只在档案的兼容卡片显示。
+没有代码生成的表类：`AppDatabase` 直接使用 drift 的事务队列/执行器，所有业务 SQL 都集中在 `lib/data/repository.dart`，方便对照交接 DDL 审计。`AppDatabase.beforeOpen` 负责每次连接 `PRAGMA foreign_keys = ON`、按 `PRAGMA user_version` 分段建表（`schemaV1Statements` → `schemaV2Statements` → `schemaV4Statements` → `schemaV5Statements`）、空库时载入 `assets/seed/seed.json`。旧 v1 库升级到 v2 只新增方剂表并从 seed 补入内置方，保留用户药材与编辑。v3 不改 DDL。v4 的 ALTER 前会查 `PRAGMA table_info(herb)`，可幂等重跑。v5 的 herb 三列也先查 `table_info` 再 ALTER，并新建 `formula_derivation`（IF NOT EXISTS）；`previousVersion<5` 时对非 pristine 旧库执行 `assets/seed/v5_additions.json`：按名称幂等追加新 herb 规格（制附子/黑顺片/白附片/炮附片/淡附片/红参）、修正旧别名、填充 361 味药典用法/85 味注意与毒性明列标记、追加 90 首新方剂、818 条组成和 51 条派生边；**不清空用户自拟方/编辑**。未改动的旧示例库（403 或 441 条内置药、无自定义药、无自拟方）直接重载新种子。旧库残留的 `proc_id` 不再参与 search/筛选/药性聚合（repository 的 `proc_id IS NULL` 与 `HerbData.own*` 过滤），只在档案的兼容卡片显示。
 
 ## 2. 表与字段
 
@@ -61,10 +61,11 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 
 | 表 | 字段 | 说明 |
 |---|---|---|
-| `formula` | `id`, `name UNIQUE`, `alias`, `source`, `category`, `function_text`, `indication_text`, `usage_text`, `analysis_text`, `modification_text`, `caution_text`, `mnemonic`, `is_builtin`, `created_at`, `updated_at` | 内置 28 首 `is_builtin=1`，只读；用户「我的方」`is_builtin=0`，可增改删 |
+| `formula` | `id`, `name UNIQUE`, `alias`, `source`, `category`, `function_text`, `indication_text`, `usage_text`, `analysis_text`, `modification_text`, `caution_text`, `mnemonic`, `is_builtin`, `created_at`, `updated_at` | 内置 118 首 `is_builtin=1`，只读；用户「我的方」`is_builtin=0`，可增改删；`alias` 以 `底方：某方` 记录自拟方来源底方 |
 | `formula_item` | `id`, `formula_id → formula ON DELETE CASCADE`, `herb_id → herb ON DELETE SET NULL`, `herb_name`, `role CHECK(jun/chen/zuo/shi/add)`, `dose_text`, `sort_order`, `note` | 每味药的君臣佐使/加减角色、参考量与备注；`herb_name` 在删除药材后仍保留。索引 `ix_formula_item_formula`、`ix_formula_item_herb` |
+| `formula_derivation`（v5） | `id`, `parent_id → formula ON DELETE CASCADE`, `child_id → formula ON DELETE CASCADE`, `relation CHECK(add/remove/modify/merge/derive/modern/same)`, `note`, `source`, UNIQUE(parent_id, child_id, relation), CHECK(parent_id<>child_id) | 内置方之间的显式派生/渊源边（51 条）；`parent_id` 是底方，`child_id` 为派生方；只保存有来源的显式关系。仅凭组成算出的相似关系在 Dart 中实时计算，不写库（自拟方也可识别）。 |
 
-配药台未保存的草稿只存在 `AppState.formulaDraft`（内存），切页不丢；「存为我的方」才写库。内置方不可直接修改或删除（Repository 强制拒绝），只能复制进配药台另存。恢复示例库会同时清空 `formula_item` / `formula` 并重新灌入 28 首内置方。
+配药台未保存的草稿只存在 `AppState.formulaDraft`（内存），切页不丢；「存为我的方」才写库。内置方不可直接修改或删除（Repository 强制拒绝），只能复制进配药台另存。恢复示例库会同时清空 `formula_derivation` / `formula_item` / `formula` 并重新灌入 118 首内置方、818 条组成与 51 条派生边。组成识别与显式谱系合成见 `lib/data/formula_derivation.dart` / `formula_lineage.dart`；读方页 `FormulaLineageSection` 区分「资料所载」与「组成自动识别」。
 
 ### 2.6 索引、视图、触发器
 
@@ -81,7 +82,7 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 ### 2.7 每连接 / 打开设置
 
 - `PRAGMA foreign_keys = ON`：在 `_AppDatabaseUser.beforeOpen` 每个连接执行一次。
-- `PRAGMA user_version`：当前为 4。`version<1` 建 v1、`version<2` 建 v2、`version<4` 时补 v4 的 herb 列/索引（列已存在则跳过）；空 `herb` 表加载完整 seed；旧 v1 库非空时只补 `INSERT INTO formula` / `formula_item` 的内置底方；`previousVersion<4` 时，403 条内置药且无自定义药/自拟方的未改动示例库自动重载新 seed（441 条）；有自定义数据时不重置，执行 `v4_additions.json` 按药名追加新分列条目；旧 `herb_proc` 分项保留在兼容卡片。完整说明见 [variant-split.md](variant-split.md)。
+- `PRAGMA user_version`：当前为 5。`version<1` 建 v1、`version<2` 建 v2、`version<4` 时补 v4 的 herb 列/索引（列已存在则跳过）、`version<5` 执行 v5 的 `CREATE TABLE IF NOT EXISTS formula_derivation` 及索引；空 `herb` 表加载完整 seed；`previousVersion<5` 时，未改动的 403/441 条示例库自动重载新 seed（447 条、118 方）；有自定义数据时不重置：`previousVersion<4` 先跑 v4 additions，随后跑 `v5_additions.json`（含草药规格/别名修正、新方剂、组成、派生边）。旧 `herb_proc` 分项保留在兼容卡片。完整说明见 [variant-split.md](variant-split.md) 与 [formula-expansion.md](formula-expansion.md)。
 - `PRAGMA journal_mode = WAL` 未写死：Web 的 WASM 持久化层自选 VFS；原生若需要可在自己的连接层开启。
 - 所有写入通过 drift 的串行事务队列；多步操作（新建/更新药材及别名、恢复示例库）在事务内完成。
 
@@ -126,7 +127,7 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 - `herb_rel.rel`：`xiangxu` 相须 / `xiangshi` 相使 / `xiangwei` 相畏 / `xiangsha` 相杀 / `xiangwu` 相恶 / `fan` 相反（十八反） / `jiuwei` 十九畏
 - `bingji_dict.cat` 初始：郁 / 滞 / 堵 / 湿 / 痰 / 瘀 / 积（可在界面新增其他类别）
 - `conf`：`high` 高 / `mid` 中 / `low` 低
-- `effect_dict.cat` v1.4 起为 583 个功效短语（v1.3 的 577 + 分列新增 6 个），18 个大类：清热 / 解表 / 补虚 / 温里 / 祛湿 / 理气 / 活血 / 化痰止咳 / 安神 / 平肝息风 / 开窍 / 收涩 / 泻下 / 消食 / 祛风湿 / 止血 / 驱虫 / 其他（旧标签类别优先沿用；药典新词条按章节多数票归类，此外对“宁心、开窍、解痉、通淋”等语义明确词加了小范围人工类别覆盖，可由用户扩充词条与类别）
+- `effect_dict.cat` v1.5 起为 583 个功效短语（v1.3 的 577 + v1.4 分列新增 6 个 + v1.5 新增“温肾暖脾”“益气摄血”），18 个大类：清热 / 解表 / 补虚 / 温里 / 祛湿 / 理气 / 活血 / 化痰止咳 / 安神 / 平肝息风 / 开窍 / 收涩 / 泻下 / 消食 / 祛风湿 / 止血 / 驱虫 / 其他（旧标签类别优先沿用；药典新词条按章节多数票归类，此外对“宁心、开窍、解痉、通淋”等语义明确词加了小范围人工类别覆盖，可由用户扩充词条与类别）
 
 ## 4. 查询语义（界面 = SQL）
 
@@ -178,7 +179,7 @@ SQLite: v1 的 14 表 + herb_fts + v_meridian + 3 triggers；v2 新增 formula /
 
 药典匹配的 361 味基础四气/五味/毒性/归经/功效引用第 6 条《中国药典》2020 年版一部（在线摘录核对），`conf=mid`；药典未匹配的 42 味保留第 1 条旧示例或第 5 条第三方教材知识库来源（`low`）。扩展药性标签（走守、燥润等）、病机、引导、药对、炮制品等药典没有的字段继续沿用旧证据（ref 1–4）；没有编造逐字古籍原句作为证据。界面中的用药边界提示是产品的一部分，不应移除。
 
-内置统计（v1.4）：**441 条药材（401 独立/本品 + 35 炮制品 + 5 地域/品种；本轮新增 38 条，另干姜/熟地黄归入同组）/ 0 条旧 herb_proc / 1605 药性证据 / 1103 定位证据（三焦 0）/ 1180 功效证据（583 条词条）/ 167 病机关联（25 词条）/ 8 引导记录 / 17 药对关系 / 228 别名 / 6 文献 / 28 方剂 + 165 组成 / 34 个 Flutter 测试**。v1.3 的 403/26/1468/1000/1112/577/13/214 统计与 361/42 药典核对口径见 git 历史与 `docs/audit-report.md`（原 403 中的生品/已有条目已按药典或分列重排）。
+内置统计（v1.5）：**447 条药材（401 独立/本品 + 41 炮制品 + 5 地域/品种；含干姜/熟地黄归组，及 v1.5 新增的附子 5 个炮制规格与红参）/ 0 条旧 herb_proc / 1624 药性证据 / 1121 定位证据（三焦 0）/ 1201 功效证据（583 条词条）/ 167 病机关联（25 词条）/ 8 引导记录 / 111 药对关系（含向炮制品传播的十八反/十九畏）/ 233 别名 / 6 文献 / 118 方剂 + 818 组成 + 51 派生边 / 62 个 Flutter 测试（原 34 + 24 派生识别 + 4 方剂谱系）**。原 v1.3 的 403/26/1468/1000/1112/577/13/214 统计与 361/42 药典核对口径见 `docs/audit-report.md` 与 git 历史。别名严格区分：玄参↔元参是真别名，制附子/黑顺片/白附片/炮附片/淡附片、红参等是独立炮制品，不是别名。
 
 ## 6. 编辑操作与约束反馈
 

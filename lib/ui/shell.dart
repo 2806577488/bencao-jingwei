@@ -271,7 +271,7 @@ class _Sidebar extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text('离线可用 · v1.4.0', style: sansStyle(size: 10.5, color: AppColors.paperLight.withValues(alpha: 0.38), height: 1.4)),
+                    Text('离线可用 · v1.5.0', style: sansStyle(size: 10.5, color: AppColors.paperLight.withValues(alpha: 0.38), height: 1.4)),
                   ],
                 ),
               ),

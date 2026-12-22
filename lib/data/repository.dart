@@ -196,7 +196,7 @@ class AppRepository {
 
   static const _herbColumns = 'h.id, h.name_cn, h.latin, h.family, h.part, h.is_guide, '
       'h.effect_raw, h.indication_raw, h.parent_id, COALESCE(h.variant_kind, \'base\') AS variant_kind, '
-      'h.variant_note, parent.name_cn AS parent_name';
+      'h.variant_note, h.usage_text, h.caution_text, h.du_listed, parent.name_cn AS parent_name';
 
   Future<List<HerbData>> _hydrate(List<Map<String, Object?>> baseRows) async {
     if (baseRows.isEmpty) return [];
@@ -387,6 +387,9 @@ class AppRepository {
           parentName: _asString(r['parent_name']),
           variantKind: _asString(r['variant_kind']) ?? 'base',
           variantNote: _asString(r['variant_note']),
+          usageText: _asString(r['usage_text']),
+          cautionText: _asString(r['caution_text']),
+          duListed: r['du_listed'] == null ? null : _asInt(r['du_listed']) == 1,
         ),
     ];
   }
@@ -963,6 +966,34 @@ class AppRepository {
     });
   }
 
+  /// Source-backed derivation edges among built-in formulas. Composition-only
+  /// recognition is separate (client-side) and covers custom formulas too.
+  Future<List<FormulaDerivation>> formulaDerivations() {
+    return _guard(() async {
+      final rows = await db.select('''
+        SELECT d.id, d.parent_id, d.child_id, d.relation, d.note, d.source,
+               p.name AS parent_name, c.name AS child_name
+        FROM formula_derivation d
+        JOIN formula p ON p.id = d.parent_id
+        JOIN formula c ON c.id = d.child_id
+        ORDER BY d.id
+      ''');
+      return [
+        for (final r in rows)
+          FormulaDerivation(
+            id: _asInt(r['id']),
+            parentId: _asInt(r['parent_id']),
+            childId: _asInt(r['child_id']),
+            relation: r['relation'] as String,
+            parentName: r['parent_name'] as String,
+            childName: r['child_name'] as String,
+            note: _asString(r['note']),
+            source: _asString(r['source']),
+          ),
+      ];
+    });
+  }
+
   Future<int> createFormula(FormulaInput input) {
     return _guard(() async {
       final name = input.name.trim();
@@ -1039,7 +1070,7 @@ class AppRepository {
       final statements = (jsonDecode(raw) as List<dynamic>).cast<String>();
       await db.transaction((tx) async {
         for (final table in const [
-          'formula_item', 'formula', 'herb_rel', 'guiding', 'herb_bingji', 'herb_tag', 'herb_locus', 'herb_effect',
+          'formula_derivation', 'formula_item', 'formula', 'herb_rel', 'guiding', 'herb_bingji', 'herb_tag', 'herb_locus', 'herb_effect',
           'herb_proc', 'herb_alias', 'herb', 'effect_dict', 'bingji_dict', 'tag_dict', 'meridian_map', 'ref',
         ]) {
           await tx.runCustom('DELETE FROM $table');

@@ -1105,7 +1105,7 @@ class _BaseFormulaPickerState extends State<_BaseFormulaPicker> {
                   IconButton(tooltip: '关闭', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
                 ],
               ),
-              Text('内置 28 首常用方，以教材参考量呈列；取用后可自由加减。', style: sansStyle(size: 12, color: AppColors.textMuted, height: 1.5)),
+              Text('内置 ${widget.formulas.length} 首常用方（经典常用方 + 现代研制方），以教材/说明书参考量呈列；取用后可自由加减。', style: sansStyle(size: 12, color: AppColors.textMuted, height: 1.5)),
               const SizedBox(height: 10),
               TextField(
                 autofocus: true,

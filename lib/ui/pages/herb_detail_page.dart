@@ -371,6 +371,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
           final wide = w >= 980;
           final pad = w >= 760 ? 28.0 : 16.0;
           final effects = _effectsCard(herb);
+          final usage = _usageCard(herb);
           final tags = _tagsCard(herb);
           final loci = _lociCard(herb);
           final guides = _guidesCard(herb);
@@ -383,7 +384,16 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Column(children: [effects, const SizedBox(height: 16), tags, const SizedBox(height: 16), loci, const SizedBox(height: 16), bingji])),
+                    Expanded(child: Column(children: [
+                      effects,
+                      if (usage != null) ...[const SizedBox(height: 16), usage],
+                      const SizedBox(height: 16),
+                      tags,
+                      const SizedBox(height: 16),
+                      loci,
+                      const SizedBox(height: 16),
+                      bingji,
+                    ])),
                     const SizedBox(width: 18),
                     Expanded(child: Column(children: [
                       guides,
@@ -399,6 +409,7 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
                 )
               : Column(children: [
                   effects,
+                  if (usage != null) ...[const SizedBox(height: 14), usage],
                   const SizedBox(height: 14),
                   tags,
                   const SizedBox(height: 14),
@@ -571,7 +582,13 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
       children: [
         _QuickFact(label: '四气', value: qi, valueColor: const {'温', '热'}.contains(qi) ? AppColors.cinnabarDark : AppColors.ink),
         _QuickFact(label: '五味', value: wei, valueColor: AppColors.amber),
-        _QuickFact(label: '毒性', value: du, valueColor: du == '无毒' ? AppColors.jade : (du == '未收录' ? AppColors.textMuted : AppColors.danger)),
+        _QuickFact(
+          label: '毒性',
+          value: herb.duUnlisted ? '药典未列毒性' : du,
+          valueColor: herb.duUnlisted
+              ? AppColors.amber
+              : (du == '无毒' ? AppColors.jade : (du == '未收录' ? AppColors.textMuted : AppColors.danger)),
+        ),
         _QuickFact(label: '三焦', value: sanjiao, valueColor: AppColors.text),
         _QuickFact(label: '归经', value: organs, valueColor: AppColors.ink, wide: true),
       ],
@@ -653,6 +670,28 @@ class _HerbDetailPageState extends State<HerbDetailPage> {
           const SizedBox(height: 3),
           Text(value == null || value.isEmpty ? '未录入' : value,
               style: sansStyle(size: 13, color: value == null || value.isEmpty ? AppColors.textFaint : AppColors.textSoft, height: 1.75)),
+        ],
+      ),
+    );
+  }
+
+  Widget? _usageCard(HerbData herb) {
+    final usage = herb.usageText?.trim();
+    final caution = herb.cautionText?.trim();
+    final hasUsage = usage != null && usage.isNotEmpty;
+    final hasCaution = caution != null && caution.isNotEmpty;
+    if (!hasUsage && !hasCaution) return null;
+    return _sectionCard(
+      title: '用法用量与注意',
+      subtitle: '《中国药典》2020 年版一部摘录（第 6 条来源）；仅供资料查阅，不是个人处方。剂量、煎服法与疗程须由医师辨证决定，切勿自行照用。',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _rawBlock('用法与用量', hasUsage ? usage : null, AppColors.blue),
+          if (hasCaution) ...[
+            const SizedBox(height: 8),
+            _rawBlock('使用注意', caution, AppColors.cinnabar),
+          ],
         ],
       ),
     );
